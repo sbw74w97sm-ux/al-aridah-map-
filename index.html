@@ -14,20 +14,22 @@
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --forest-deep: #0b2e1d;
-      --forest: #134e32;
-      --forest-mid: #1c6b45;
+      --forest-deep: #092618;
+      --forest: #124a2f;
+      --forest-mid: #1d6e47;
       --gold: #c89d3c;
-      --gold-light: #e5c36c;
+      --gold-light: #e8c776;
       --gold-soft: #fbf6e8;
+      --unplanted: #64748b;
+      --unplanted-soft: #f1f5f9;
       --surface: rgba(255, 255, 255, 0.96);
-      --surface-muted: #f3f7f5;
-      --text: #102118;
-      --muted: #556b5f;
-      --border: rgba(19, 78, 50, 0.14);
+      --surface-muted: #f2f6f4;
+      --text: #0f2118;
+      --muted: #52685d;
+      --border: rgba(18, 74, 47, 0.14);
       --danger: #c62828;
       --danger-bg: #fff1f1;
-      --shadow: 0 10px 28px rgba(11, 46, 29, 0.16);
+      --shadow: 0 12px 30px rgba(9, 38, 24, 0.18);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -51,6 +53,7 @@
       z-index: 1;
     }
 
+    /* Top Stack */
     .top-stack {
       position: fixed;
       top: calc(env(safe-area-inset-top) + 10px);
@@ -73,33 +76,32 @@
 
     .brand-pill {
       pointer-events: auto;
-      background: linear-gradient(135deg, rgba(11, 46, 29, 0.95), rgba(19, 78, 50, 0.95));
-      backdrop-filter: blur(12px);
+      background: linear-gradient(135deg, rgba(9, 38, 24, 0.96), rgba(18, 74, 47, 0.96));
+      backdrop-filter: blur(14px);
       color: #fff;
-      border: 1px solid rgba(200, 157, 60, 0.55);
+      border: 1px solid rgba(200, 157, 60, 0.6);
       border-radius: 18px;
       padding: 7px 12px;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 9px;
       box-shadow: var(--shadow);
     }
 
     .brand-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
       background: rgba(200, 157, 60, 0.2);
-      border: 1px solid rgba(229, 195, 108, 0.45);
+      border: 1px solid rgba(232, 199, 118, 0.5);
       display: grid;
       place-items: center;
-      font-size: 1.05rem;
       flex-shrink: 0;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 0.95rem;
+      font-size: 0.96rem;
       font-weight: 800;
       line-height: 1.15;
       color: #fff;
@@ -138,16 +140,23 @@
     }
 
     .icon-btn.gold-btn {
-      background: linear-gradient(135deg, var(--gold), #b5892b);
+      background: linear-gradient(135deg, var(--gold), #b48828);
       color: #fff;
       border-color: rgba(255, 255, 255, 0.35);
     }
 
-    .layer-switcher {
+    .controls-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .layer-switcher, .mode-switcher {
       pointer-events: auto;
-      align-self: flex-start;
       background: var(--surface);
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 15px;
       padding: 4px;
@@ -156,17 +165,18 @@
       box-shadow: var(--shadow);
     }
 
-    .layer-btn {
+    .layer-btn, .mode-btn {
       border: none;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 800;
       padding: 6px 10px;
       border-radius: 11px;
       cursor: pointer;
       white-space: nowrap;
+      transition: all 0.16s ease;
     }
 
     .layer-btn.active {
@@ -174,18 +184,80 @@
       color: #fff;
     }
 
+    .mode-btn.active {
+      background: linear-gradient(135deg, var(--forest-deep), var(--forest-mid));
+      color: #fff;
+    }
+
+    .mode-btn.street-mode.active {
+      background: linear-gradient(135deg, #9a6b12, var(--gold));
+      color: #fff;
+    }
+
+    /* Drawing Bar when drawing a street */
+    .draw-banner {
+      display: none;
+      pointer-events: auto;
+      background: rgba(9, 38, 24, 0.95);
+      color: #fff;
+      border: 1px solid var(--gold-light);
+      border-radius: 16px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow);
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .draw-banner.active { display: flex; }
+
+    .draw-banner span {
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+
+    .draw-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-finish-draw {
+      background: var(--gold);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 5px 10px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-cancel-draw {
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 5px 9px;
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Hint Pill */
     .map-hint {
       position: fixed;
-      bottom: calc(env(safe-area-inset-bottom) + 84px);
+      bottom: calc(env(safe-area-inset-bottom) + 86px);
       left: 50%;
       transform: translateX(-50%);
       z-index: 850;
-      background: rgba(11, 46, 29, 0.92);
+      background: rgba(9, 38, 24, 0.92);
       color: #fff;
       border: 1px solid rgba(200, 157, 60, 0.45);
       border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.76rem;
+      padding: 6px 14px;
+      font-size: 0.75rem;
       font-weight: 700;
       box-shadow: var(--shadow);
       max-width: 92vw;
@@ -193,6 +265,7 @@
       pointer-events: none;
     }
 
+    /* Bottom Dock */
     .bottom-dock {
       position: fixed;
       bottom: calc(env(safe-area-inset-bottom) + 12px);
@@ -204,6 +277,7 @@
       justify-content: space-between;
       gap: 8px;
       background: var(--surface);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
       border-radius: 22px;
       padding: 8px 12px;
@@ -213,21 +287,25 @@
     .dock-stats {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
+      overflow-x: auto;
     }
 
-    .dock-stat { text-align: center; }
+    .dock-stat { text-align: center; flex-shrink: 0; }
 
     .dock-stat strong {
       display: block;
-      font-size: 1rem;
+      font-size: 0.95rem;
       font-weight: 800;
       color: var(--forest-deep);
       line-height: 1.1;
     }
 
+    .dock-stat.planted strong { color: var(--forest-mid); }
+    .dock-stat.unplanted strong { color: var(--unplanted); }
+
     .dock-stat span {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       color: var(--muted);
     }
 
@@ -235,18 +313,19 @@
       width: 1px;
       height: 24px;
       background: var(--border);
+      flex-shrink: 0;
     }
 
-    .dock-actions { display: flex; gap: 6px; }
+    .dock-actions { display: flex; gap: 6px; flex-shrink: 0; }
 
     .btn-sites {
       background: var(--surface-muted);
       color: var(--forest-deep);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 9px 12px;
+      padding: 9px 11px;
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       cursor: pointer;
     }
@@ -256,18 +335,32 @@
       color: #fff;
       border: 1px solid rgba(200, 157, 60, 0.5);
       border-radius: 14px;
-      padding: 9px 13px;
+      padding: 9px 12px;
       font-family: inherit;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       font-weight: 800;
       cursor: pointer;
     }
 
+    /* Tree Marker Icon */
+    .tree-marker-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 5px 8px rgba(9, 38, 24, 0.35));
+      transition: transform 0.15s ease;
+    }
+
+    .tree-marker-wrap:hover {
+      transform: scale(1.12);
+    }
+
+    /* Drawer & Modal */
     .drawer, .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(8, 22, 15, 0.58);
+      background: rgba(7, 20, 14, 0.6);
       backdrop-filter: blur(3px);
       z-index: 1500;
       align-items: flex-end;
@@ -280,8 +373,8 @@
     .drawer-box, .modal-card {
       background: var(--surface);
       width: 100%;
-      max-width: 600px;
-      max-height: 85vh;
+      max-width: 640px;
+      max-height: 86vh;
       overflow-y: auto;
       border-radius: 26px 26px 0 0;
       padding: 18px 16px calc(env(safe-area-inset-bottom) + 22px);
@@ -306,20 +399,6 @@
       color: var(--forest-deep);
     }
 
-    .coord-pill {
-      background: var(--gold-soft);
-      border: 1px solid rgba(200, 157, 60, 0.45);
-      color: #6f4e08;
-      border-radius: 12px;
-      padding: 7px 11px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-
     .close-btn {
       width: 32px;
       height: 32px;
@@ -328,6 +407,48 @@
       background: var(--surface-muted);
       font-size: 1rem;
       cursor: pointer;
+    }
+
+    /* Street Filter Tabs inside Drawer */
+    .filter-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .filter-tab {
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--muted);
+      border-radius: 12px;
+      padding: 7px 6px;
+      font-family: inherit;
+      font-size: 0.74rem;
+      font-weight: 800;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .filter-tab.active {
+      background: var(--forest-deep);
+      color: #fff;
+      border-color: var(--forest-deep);
+    }
+
+    .coord-pill {
+      background: var(--gold-soft);
+      border: 1px solid rgba(200, 157, 60, 0.45);
+      color: #6f4e08;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
 
     .search-box, .field input, .field select, .field textarea {
@@ -384,16 +505,35 @@
       gap: 10px;
     }
 
+    .badge-chip {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      margin-inline-start: 6px;
+    }
+
+    .badge-planted {
+      background: #e6f4ec;
+      color: #124a2f;
+    }
+
+    .badge-unplanted {
+      background: var(--unplanted-soft);
+      color: #334155;
+    }
+
     .site-item h3 {
       margin: 0;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       font-weight: 800;
       color: var(--forest-deep);
     }
 
     .site-item p {
-      margin: 3px 0 0;
-      font-size: 0.78rem;
+      margin: 4px 0 0;
+      font-size: 0.77rem;
       color: var(--muted);
     }
 
@@ -441,13 +581,13 @@
       font-family: 'Tajawal', sans-serif !important;
       margin: 10px 12px !important;
       line-height: 1.55 !important;
-      min-width: 190px;
+      min-width: 200px;
     }
 
     .popup-title {
       font-weight: 800;
       font-size: 0.95rem;
-      color: #0b2e1d;
+      color: #092618;
       margin-bottom: 4px;
     }
   </style>
@@ -459,10 +599,14 @@
   <div class="top-stack">
     <header class="top-bar">
       <div class="brand-pill">
-        <div class="brand-badge">🌿</div>
+        <div class="brand-badge">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+            <path d="M12 3C7.8 3 5 6.4 5 9.8C5 13.1 7.8 15 11 15.3V21H13V15.3C16.2 15 19 13.1 19 9.8C19 6.4 16.2 3 12 3Z" fill="#e8c776"/>
+          </svg>
+        </div>
         <div>
           <h1 class="brand-title">أطلس العارضة الأخضر</h1>
-          <p class="brand-sub">خريطة التشجير والتوثيق الميداني</p>
+          <p class="brand-sub" id="syncStatus">خريطة التشجير والشوارع الميدانية</p>
         </div>
       </div>
       <div class="top-actions">
@@ -472,14 +616,29 @@
       </div>
     </header>
 
-    <div class="layer-switcher" role="group" aria-label="نوع الخريطة">
-      <button class="layer-btn active" id="btnTopo" onclick="setMapLayer('topo')">⛰️ تضاريس</button>
-      <button class="layer-btn" id="btnSat" onclick="setMapLayer('sat')">🛰️ أقمار صناعية</button>
-      <button class="layer-btn" id="btnStreet" onclick="setMapLayer('street')">🗺️ شوارع</button>
+    <div class="controls-row">
+      <div class="layer-switcher" role="group" aria-label="نوع الخريطة">
+        <button class="layer-btn active" id="btnTopo" onclick="setMapLayer('topo')">⛰️ تضاريس</button>
+        <button class="layer-btn" id="btnSat" onclick="setMapLayer('sat')">🛰️ أقمار صناعية</button>
+        <button class="layer-btn" id="btnStreet" onclick="setMapLayer('street')">🗺️ شوارع</button>
+      </div>
+
+      <div class="mode-switcher" role="group" aria-label="وضع الإضافة">
+        <button class="mode-btn active" id="btnModePoint" onclick="setInteractionMode('point')">🌳 موقع شجرة</button>
+        <button class="mode-btn street-mode" id="btnModeStreet" onclick="setInteractionMode('street')">🛣️ تحديد شارع</button>
+      </div>
+    </div>
+
+    <div class="draw-banner" id="drawBanner">
+      <span id="drawStatusText">اضغطي على نقاط الشارع على الخريطة لتحديد مساره (0 نقاط)</span>
+      <div class="draw-actions">
+        <button class="btn-finish-draw" onclick="finishStreetDrawing()">✓ حفظ الشارع</button>
+        <button class="btn-cancel-draw" onclick="cancelStreetDrawing()">إلغاء</button>
+      </div>
     </div>
   </div>
 
-  <div class="map-hint" id="mapHint">اضغطي على أي نقطة في الخريطة للكتابة والتسجيل مباشرة</div>
+  <div class="map-hint" id="mapHint">اضغطي على أي نقطة في الخريطة لإضافة شجرة/موقع أو بدّلي إلى «تحديد شارع»</div>
 
   <div class="bottom-dock">
     <div class="dock-stats">
@@ -488,434 +647,80 @@
         <span>مواقع</span>
       </div>
       <div class="dock-divider"></div>
+      <div class="dock-stat planted">
+        <strong id="countPlantedStreets">0</strong>
+        <span>شوارع مزروعة</span>
+      </div>
+      <div class="dock-divider"></div>
+      <div class="dock-stat unplanted">
+        <strong id="countUnplantedStreets">0</strong>
+        <span>غير مزروعة</span>
+      </div>
+      <div class="dock-divider"></div>
       <div class="dock-stat">
         <strong id="countTrees">0</strong>
         <span>شجرة</span>
       </div>
     </div>
     <div class="dock-actions">
-      <button class="btn-sites" onclick="openDrawer()">📋 السجل</button>
+      <button class="btn-sites" onclick="openDrawer('all')">📋 الشوارع والمواقع</button>
       <button class="btn-gps-float" onclick="addAtMyLocation()">📍 موقعي</button>
     </div>
   </div>
 
+  <!-- Entry Modal (Point or Street) -->
   <div class="modal" id="entryModal">
     <div class="modal-card">
       <div class="modal-top">
-        <h2 id="entryTitle">تسجيل موقع تشجير على الخريطة</h2>
+        <h2 id="entryTitle">تسجيل على الخريطة</h2>
         <button class="close-btn" onclick="closeEntryModal()">✕</button>
       </div>
 
       <div class="coord-pill">
         <span id="coordDisplay">الإحداثيات: 17.043600 , 43.081900</span>
-        <span>📌 نقطة محددة</span>
+        <span id="entryKindBadge">🌳 موقع شجري</span>
       </div>
 
-      <form id="entryForm" onsubmit="saveSiteFromMap(event)">
-        <input type="hidden" id="siteId" />
-        <input type="hidden" id="siteLat" />
-        <input type="hidden" id="siteLng" />
+      <form id="entryForm" onsubmit="saveEntryFromMap(event)">
+        <input type="hidden" id="entryId" />
+        <input type="hidden" id="entryType" value="point" />
+        <input type="hidden" id="entryLat" />
+        <input type="hidden" id="entryLng" />
 
-        <div class="field">
-          <label>اسم الموقع *</label>
-          <input type="text" id="siteName" required placeholder="مثال: مطل العارضة / دوار بطحان" />
+        <div class="field" id="streetCategoryField" style="display:none;">
+          <label>تصنيف الشارع *</label>
+          <select id="streetCategory" onchange="toggleStreetPlantingInputs()">
+            <option value="مزروع">شوارع مزروعة</option>
+            <option value="غير مزروع">شوارع غير مزروعة</option>
+          </select>
         </div>
 
         <div class="field">
-          <label>الأنواع النباتية *</label>
-          <input type="text" id="siteSpecies" required placeholder="مثال: بونسيانا حمراء، تبوبيا صفراء، فيكس نتدا" />
+          <label id="nameLabel">اسم الموقع أو الشارع *</label>
+          <input type="text" id="entryName" required placeholder="مثال: شارع الملك عبدالعزيز / مطل العارضة" />
         </div>
 
-        <div class="two-cols">
+        <div id="plantingDetailsGroup">
           <div class="field">
-            <label>عدد الأشجار *</label>
-            <input type="number" id="siteTrees" required min="1" placeholder="120" />
+            <label>الأنواع النباتية</label>
+            <input type="text" id="entrySpecies" placeholder="مثال: بونسيانا حمراء، تبوبيا صفراء، فيكس نتدا" />
           </div>
-          <div class="field">
-            <label>الحالة</label>
-            <select id="siteStatus">
-              <option value="مكتمل">مكتمل</option>
-              <option value="قيد التنفيذ">قيد التنفيذ</option>
-              <option value="مخطط">مخطط</option>
-            </select>
+
+          <div class="two-cols">
+            <div class="field">
+              <label>عدد الأشجار</label>
+              <input type="number" id="entryTrees" min="0" placeholder="120" />
+            </div>
+            <div class="field">
+              <label>الحالة</label>
+              <select id="entryStatus">
+                <option value="مكتمل">مكتمل</option>
+                <option value="قيد التنفيذ">قيد التنفيذ</option>
+                <option value="مخطط">مخطط</option>
+              </select>
+            </div>
           </div>
         </div>
 
         <div class="field">
-          <label>ملاحظات ميدانية</label>
-          <textarea id="siteNotes" rows="2" placeholder="الري، التربة، المسافات، أو تفاصيل إضافية..."></textarea>
-        </div>
-
-        <div class="field">
-          <label>صور ميدانية (اختياري)</label>
-          <input type="file" id="sitePhotosInput" accept="image/*" multiple onchange="handlePhotoUpload(event)" />
-          <div class="preview-row" id="photoPreviewRow"></div>
-        </div>
-
-        <button type="submit" class="btn-save">حفظ على الخريطة</button>
-      </form>
-    </div>
-  </div>
-
-  <div class="drawer" id="sitesDrawer" onclick="if(event.target === this) closeDrawer()">
-    <div class="drawer-box">
-      <div class="drawer-head">
-        <h2>المواقع المسجلة في أطلس العارضة</h2>
-        <button class="close-btn" onclick="closeDrawer()">✕</button>
-      </div>
-      <input type="search" class="search-box" id="drawerSearch" placeholder="ابحث باسم الموقع أو نوع الشجر..." oninput="renderDrawerList()" />
-      <div id="drawerList"></div>
-    </div>
-  </div>
-
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-  <script>
-    const ATLAS_STORAGE_KEY = 'al_aridah_green_atlas_v1';
-    const AL_ARIDAH_CENTER = [17.0436, 43.0819];
-
-    let sites = JSON.parse(localStorage.getItem(ATLAS_STORAGE_KEY) || '[]');
-    let draftPhotos = [];
-    let tempTapMarker = null;
-    let map, markersLayer;
-    let layers = {};
-
-    if (sites.length === 0) {
-      sites = [
-        {
-          id: '101',
-          name: 'دوار بطحان — العارضة',
-          species: 'تبوبيا صفراء، فيكس نتدا، جهنمية',
-          trees: 240,
-          status: 'مكتمل',
-          lat: 17.0436,
-          lng: 43.0819,
-          notes: 'توزيع هندسي متناسق مع شبكة ري بالتنقيط',
-          photos: []
-        },
-        {
-          id: '102',
-          name: 'مطل العارضة المدرج',
-          species: 'بونسيانا حمراء، كف مريم، ياسمين هندي',
-          trees: 190,
-          status: 'قيد التنفيذ',
-          lat: 17.0518,
-          lng: 43.0932,
-          notes: 'تشجير المصاطب الجبلية بأنواع ملائمة للبيئة',
-          photos: []
-        }
-      ];
-      saveToStorage();
-    }
-
-    function saveToStorage() {
-      localStorage.setItem(ATLAS_STORAGE_KEY, JSON.stringify(sites));
-    }
-
-    function updateStatsOnly() {
-      document.getElementById('countSites').textContent = sites.length;
-      document.getElementById('countTrees').textContent = sites.reduce((acc, s) => acc + Number(s.trees || 0), 0);
-    }
-
-    function initAtlasMap() {
-      updateStatsOnly();
-      if (typeof L === 'undefined') {
-        document.getElementById('mapHint').textContent = 'تعذر تحميل مكتبة الخريطة؛ تحققي من الاتصال بالإنترنت وأعيدي التحميل';
-        return;
-      }
-
-      map = L.map('map', {
-        center: AL_ARIDAH_CENTER,
-        zoom: 13,
-        zoomControl: false
-      });
-
-      layers.topo = L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', {
-        maxZoom: 17,
-        attribution: '© OpenTopoMap'
-      });
-
-      layers.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 18,
-        attribution: '© Esri World Imagery'
-      });
-
-      layers.street = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '© OpenStreetMap'
-      });
-
-      layers.topo.addTo(map);
-      markersLayer = L.layerGroup().addTo(map);
-
-      map.on('click', function (e) {
-        const { lat, lng } = e.latlng;
-        if (tempTapMarker) map.removeLayer(tempTapMarker);
-        tempTapMarker = L.circleMarker([lat, lng], {
-          radius: 9,
-          color: '#0b2e1d',
-          weight: 3,
-          fillColor: '#c89d3c',
-          fillOpacity: 0.95
-        }).addTo(map);
-
-        openEntryForCoords(lat, lng);
-      });
-
-      setTimeout(() => map.invalidateSize(), 200);
-      renderMarkersAndStats();
-    }
-
-    function setMapLayer(type) {
-      if (!map || !layers[type]) return;
-      Object.values(layers).forEach(layer => {
-        if (map.hasLayer(layer)) map.removeLayer(layer);
-      });
-      layers[type].addTo(map);
-
-      document.getElementById('btnTopo').classList.toggle('active', type === 'topo');
-      document.getElementById('btnSat').classList.toggle('active', type === 'sat');
-      document.getElementById('btnStreet').classList.toggle('active', type === 'street');
-    }
-
-    function renderMarkersAndStats() {
-      updateStatsOnly();
-      if (!markersLayer) return;
-
-      markersLayer.clearLayers();
-      sites.forEach(site => {
-        if (typeof site.lat !== 'number' || typeof site.lng !== 'number') return;
-
-        const pin = L.circleMarker([site.lat, site.lng], {
-          radius: 10,
-          color: '#ffffff',
-          weight: 2.5,
-          fillColor: site.status === 'مكتمل' ? '#134e32' : (site.status === 'قيد التنفيذ' ? '#c89d3c' : '#1e6091'),
-          fillOpacity: 0.95
-        });
-
-        const popupContent = `
-          <div class="popup-title">🌿 ${site.name}</div>
-          <div><strong>الأنواع:</strong> ${site.species}</div>
-          <div><strong>العدد:</strong> ${site.trees} شجرة</div>
-          <div><strong>الحالة:</strong> ${site.status}</div>
-          ${site.notes ? `<div><strong>ملاحظات:</strong> ${site.notes}</div>` : ''}
-          <div class="popup-btns">
-            <button class="btn-mini" onclick="editExistingSite('${site.id}')">✏️ تعديل</button>
-            <button class="btn-mini danger" onclick="removeSite('${site.id}')">🗑️ حذف</button>
-          </div>
-        `;
-
-        pin.bindPopup(popupContent);
-        pin.addTo(markersLayer);
-      });
-    }
-
-    function openEntryForCoords(lat, lng, existingSite = null) {
-      document.getElementById('entryForm').reset();
-      if (existingSite) {
-        document.getElementById('entryTitle').textContent = 'تعديل موقع على الخريطة';
-        document.getElementById('siteId').value = existingSite.id;
-        document.getElementById('siteLat').value = existingSite.lat;
-        document.getElementById('siteLng').value = existingSite.lng;
-        document.getElementById('siteName').value = existingSite.name;
-        document.getElementById('siteSpecies').value = existingSite.species;
-        document.getElementById('siteTrees').value = existingSite.trees;
-        document.getElementById('siteStatus').value = existingSite.status;
-        document.getElementById('siteNotes').value = existingSite.notes || '';
-        draftPhotos = [...(existingSite.photos || [])];
-        document.getElementById('coordDisplay').textContent = `الإحداثيات: ${Number(existingSite.lat).toFixed(6)} , ${Number(existingSite.lng).toFixed(6)}`;
-      } else {
-        document.getElementById('entryTitle').textContent = 'تسجيل موقع تشجير على الخريطة';
-        document.getElementById('siteId').value = '';
-        document.getElementById('siteLat').value = lat;
-        document.getElementById('siteLng').value = lng;
-        draftPhotos = [];
-        document.getElementById('coordDisplay').textContent = `الإحداثيات: ${Number(lat).toFixed(6)} , ${Number(lng).toFixed(6)}`;
-      }
-      renderPhotoPreviews();
-      document.getElementById('entryModal').classList.add('open');
-    }
-
-    function closeEntryModal() {
-      document.getElementById('entryModal').classList.remove('open');
-      if (tempTapMarker && map) {
-        map.removeLayer(tempTapMarker);
-        tempTapMarker = null;
-      }
-    }
-
-    function editExistingSite(id) {
-      const target = sites.find(s => s.id === id);
-      if (!target) return;
-      closeDrawer();
-      openEntryForCoords(target.lat, target.lng, target);
-    }
-
-    function removeSite(id) {
-      if (!confirm('هل تريدين حذف هذا الموقع من الخريطة؟')) return;
-      sites = sites.filter(s => s.id !== id);
-      saveToStorage();
-      renderMarkersAndStats();
-      renderDrawerList();
-    }
-
-    function handlePhotoUpload(e) {
-      const files = Array.from(e.target.files);
-      files.forEach(file => {
-        const reader = new FileReader();
-        reader.onload = ev => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement('canvas');
-            const maxWidth = 800;
-            const scale = Math.min(1, maxWidth / img.width);
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-            draftPhotos.push(canvas.toDataURL('image/jpeg', 0.72));
-            renderPhotoPreviews();
-          };
-          img.src = ev.target.result;
-        };
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function renderPhotoPreviews() {
-      document.getElementById('photoPreviewRow').innerHTML = draftPhotos
-        .map(src => `<img src="${src}" alt="صورة الموقع" />`)
-        .join('');
-    }
-
-    function saveSiteFromMap(e) {
-      e.preventDefault();
-      const id = document.getElementById('siteId').value;
-      const lat = parseFloat(document.getElementById('siteLat').value);
-      const lng = parseFloat(document.getElementById('siteLng').value);
-
-      const entry = {
-        id: id || Date.now().toString(),
-        name: document.getElementById('siteName').value.trim(),
-        species: document.getElementById('siteSpecies').value.trim(),
-        trees: Number(document.getElementById('siteTrees').value),
-        status: document.getElementById('siteStatus').value,
-        lat,
-        lng,
-        notes: document.getElementById('siteNotes').value.trim(),
-        photos: draftPhotos
-      };
-
-      if (id) {
-        sites = sites.map(s => (s.id === id ? entry : s));
-      } else {
-        sites.unshift(entry);
-      }
-
-      saveToStorage();
-      renderMarkersAndStats();
-      closeEntryModal();
-      if (map) map.panTo([lat, lng]);
-    }
-
-    function addAtMyLocation() {
-      if (!navigator.geolocation) {
-        alert('المتصفح لا يدعم تحديد الموقع الجغرافي.');
-        return;
-      }
-      navigator.geolocation.getCurrentPosition(
-        pos => {
-          const { latitude, longitude } = pos.coords;
-          if (map) map.setView([latitude, longitude], 15);
-          openEntryForCoords(latitude, longitude);
-        },
-        () => alert('تعذر الوصول لموقعكِ الحالي. تأكدي من تفعيل الموقع للمتصفح.')
-      );
-    }
-
-    function openDrawer() {
-      renderDrawerList();
-      document.getElementById('sitesDrawer').classList.add('open');
-    }
-
-    function closeDrawer() {
-      document.getElementById('sitesDrawer').classList.remove('open');
-    }
-
-    function renderDrawerList() {
-      const q = document.getElementById('drawerSearch').value.trim().toLowerCase();
-      const list = sites.filter(s =>
-        s.name.toLowerCase().includes(q) || s.species.toLowerCase().includes(q)
-      );
-      const box = document.getElementById('drawerList');
-      if (list.length === 0) {
-        box.innerHTML = '<p style="text-align:center;color:#556b5f;padding:18px;">لا توجد مواقع مطابقة.</p>';
-        return;
-      }
-      box.innerHTML = list.map(s => `
-        <div class="site-item">
-          <div>
-            <h3>${s.name}</h3>
-            <p>${s.species} • ${s.trees} شجرة • ${s.status}</p>
-          </div>
-          <div class="site-item-btns">
-            <button class="btn-mini" onclick="focusOnSite('${s.id}')">📍 عرض</button>
-            <button class="btn-mini" onclick="editExistingSite('${s.id}')">✏️</button>
-          </div>
-        </div>
-      `).join('');
-    }
-
-    function focusOnSite(id) {
-      const s = sites.find(item => item.id === id);
-      if (!s) return;
-      closeDrawer();
-      if (map) map.setView([s.lat, s.lng], 16);
-    }
-
-    function saveMapAtlas() {
-      const payload = {
-        atlasName: 'أطلس العارضة الأخضر',
-        exportedAt: new Date().toISOString(),
-        center: map ? map.getCenter() : { lat: AL_ARIDAH_CENTER[0], lng: AL_ARIDAH_CENTER[1] },
-        zoom: map ? map.getZoom() : 13,
-        sites
-      };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `أطلس-العارضة-الأخضر-${new Date().toISOString().slice(0, 10)}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function importMapAtlas(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = ev => {
-        try {
-          const parsed = JSON.parse(ev.target.result);
-          const importedSites = Array.isArray(parsed) ? parsed : parsed.sites;
-          if (Array.isArray(importedSites)) {
-            sites = importedSites;
-            saveToStorage();
-            renderMarkersAndStats();
-            if (map && parsed.center && parsed.zoom) {
-              map.setView([parsed.center.lat, parsed.center.lng], parsed.zoom);
-            }
-            alert('تمت استعادة خريطة «أطلس العارضة الأخضر» بنجاح.');
-          } else {
-            alert('ملف الخريطة غير متوافق.');
-          }
-        } catch {
-          alert('تعذر قراءة ملف الخريطة.');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    window.addEventListener('load', initAtlasMap);
-  </script>
-</body>
-</html>
+          <label>م
