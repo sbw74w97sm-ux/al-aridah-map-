@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="تشجير العارضة" />
+  <meta name="theme-color" content="#14532d" />
+  <title>منصة تشجير محافظة العارضة</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <style>
+    :root {
+      --primary: #14532d;
+      --primary-light: #166534;
+      --accent: #10b981;
+      --bg: #f3f6f4;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --danger: #dc2626;
+      --warning: #d97706;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: 'Tajawal', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+      color: #fff;
+      padding: calc(env(safe-area-inset-top) + 14px) 16px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+    }
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+    header p {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      opacity: 0.9;
+    }
+    .backup-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-ghost {
+      background: rgba(255,255,255,0.16);
+      color: #fff;
+      border: 1px solid rgba(255,255,255,0.28);
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      padding: 12px 14px 4px;
+    }
+    .stat-card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 10px;
+      text-align: center;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+    }
+    .stat-card strong {
+      display: block;
+      font-size: 1.25rem;
+      color: var(--primary);
+      font-weight: 800;
+    }
+    .stat-card span {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 10px 14px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 10px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      border-radius: 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .container { padding: 0 14px; }
+    #map {
+      height: 360px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      z-index: 1;
+    }
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .search-input, .filter-select {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    .search-input { flex: 1; }
+    .site-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+    .site-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .site-title {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .status-done { background: #dcfce7; color: #166534; }
+    .status-progress { background: #fef3c7; color: #92400e; }
+    .status-planned { background: #e0f2fe; color: #075985; }
+    .site-meta {
+      margin: 8px 0;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .site-meta strong { color: var(--text); }
+    .site-photos {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 6px 0;
+    }
+    .site-photos img {
+      width: 84px;
+      height: 84px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .card-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .btn-sm {
+      flex: 1;
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      font-family: inherit;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+    .btn-danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
+    .fab {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom) + 18px);
+      left: 18px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 20px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 800;
+      box-shadow: 0 6px 18px rgba(20, 83, 45, 0.35);
+      cursor: pointer;
+      z-index: 900;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 2000;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal.open { display: flex; }
+    .modal-content {
+      background: var(--card);
+      width: 100%;
+      max-width: 540px;
+      max-height: 90vh;
+      overflow-y: auto;
+      border-radius: 22px 22px 0 0;
+      padding: 18px 16px calc(env(safe-area-inset-bottom) + 20px);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.1rem; color: var(--primary); }
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      font-family: inherit;
+      font-size: 0.92rem;
+    }
+    .coords-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 6px;
+    }
+    .btn-gps {
+      background: #ecfdf5;
+      color: var(--primary);
+      border: 1px solid #a7f3d0;
+      border-radius: 12px;
+      padding: 0 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      font-family: inherit;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .preview-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .preview-grid img {
+      width: 68px;
+      height: 68px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      background: var(--card);
+      border-radius: 16px;
+      border: 1px dashed var(--border);
+    }
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.9);
+      z-index: 3000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 100%; max-height: 88vh; border-radius: 12px; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <div>
+      <h1>🌿 تشجير محافظة العارضة</h1>
+      <p>منصة متابعة وتوثيق مواقع التشجير الميدانية</p>
+    </div>
+    <div class="backup-actions">
+      <button class="btn-ghost" onclick="exportData()">حفظ وتصدير</button>
+      <button class="btn-ghost" onclick="document.getElementById('importFile').click()">استيراد</button>
+      <input type="file" id="importFile" accept=".json" hidden onchange="importData(event)" />
+    </div>
+  </div>
+</header>
+
+<section class="stats">
+  <div class="stat-card">
+    <strong id="statSites">0</strong>
+    <span>إجمالي المواقع</span>
+  </div>
+  <div class="stat-card">
+    <strong id="statTrees">0</strong>
+    <span>إجمالي الأشجار</span>
+  </div>
+  <div class="stat-card">
+    <strong id="statDone">0</strong>
+    <span>مواقع مكتملة</span>
+  </div>
+</section>
+
+<div class="tabs">
+  <button class="tab-btn active" id="tabList" onclick="switchTab('list')">📋 قائمة المواقع</button>
+  <button class="tab-btn" id="tabMap" onclick="switchTab('map')">🗺️ الخريطة التفاعلية</button>
+</div>
+
+<main class="container">
+  <div id="listView">
+    <div class="toolbar">
+      <input type="search" id="searchInput" class="search-input" placeholder="ابحث باسم الموقع أو نوع الشجر..." oninput="renderAll()" />
+      <select id="statusFilter" class="filter-select" onchange="renderAll()">
+        <option value="all">الكل</option>
+        <option value="مكتمل">مكتمل</option>
+        <option value="قيد التنفيذ">قيد التنفيذ</option>
+        <option value="مخطط">مخطط</option>
+      </select>
+    </div>
+    <div id="sitesContainer"></div>
+  </div>
+
+  <div id="mapView" style="display:none;">
+    <div id="map"></div>
+  </div>
+</main>
+
+<button class="fab" onclick="openModal()">+ إضافة موقع تشجير</button>
+
+<div class="modal" id="siteModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 id="modalTitle">إضافة موقع تشجير جديد</h2>
+      <button class="close-btn" onclick="closeModal()">✕</button>
+    </div>
+    <form id="siteForm" onsubmit="saveSite(event)">
+      <input type="hidden" id="editId" />
+      <div class="form-group">
+        <label>اسم الموقع / المشروع *</label>
+        <input type="text" id="siteName" required placeholder="مثال: دوار بطحان / مطل العارضة" />
+      </div>
+      <div class="form-group">
+        <label>الأنواع النباتية المزروعة *</label>
+        <input type="text" id="species" required placeholder="مثال: بونسيانا، تبوبيا صفراء، فيكس نتدا، جهنمية" />
+      </div>
+      <div class="form-group">
+        <label>عدد الأشجار / الشتلات *</label>
+        <input type="number" id="treeCount" required min="1" placeholder="مثال: 150" />
+      </div>
+      <div class="form-group">
+        <label>حالة التنفيذ</label>
+        <select id="status">
+          <option value="مكتمل">مكتمل</option>
+          <option value="قيد التنفيذ">قيد التنفيذ</option>
+          <option value="مخطط">مخطط</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>الإحداثيات الجغرافية (العارضة)</label>
+        <div class="coords-row">
+          <input type="number" step="any" id="lat" placeholder="خط العرض (17.04)" />
+          <input type="number" step="any" id="lng" placeholder="خط الطول (43.08)" />
+          <button type="button" class="btn-gps" onclick="getLocation()">📍 موقعي</button>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>ملاحظات ميدانية (الري، التربة، المسافات)</label>
+        <textarea id="notes" rows="2" placeholder="أي ملاحظات فنية عن الموقع..."></textarea>
+      </div>
+      <div class="form-group">
+        <label>صور الموقع الميدانية</label>
+        <input type="file" id="photoInput" accept="image/*" multiple onchange="handlePhotos(event)" />
+        <div class="preview-grid" id="photoPreview"></div>
+      </div>
+      <button type="submit" class="btn-primary">حفظ بيانات الموقع</button>
+    </form>
+  </div>
+</div>
+
+<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
+  <img id="lightboxImg" src="" alt="صورة الموقع" />
+</div>
+
+<script>
+  const STORAGE_KEY = 'al_aridah_afforestation_v1';
+  const DEFAULT_COORDS = [17.0436, 43.0819]; // محافظة العارضة
+  let sites = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  let tempPhotos = [];
+  let map, markersLayer;
+
+  if (sites.length === 0) {
+    sites = [
+      {
+        id: '1',
+        name: 'مدخل محافظة العارضة ودوار بطحان',
+        species: 'تبوبيا صفراء، فيكس نتدا، جهنمية',
+        treeCount: 240,
+        status: 'مكتمل',
+        lat: 17.0436,
+        lng: 43.0819,
+        notes: 'توزيع هندسي منتظم مع شبكة ري بالتنقيط',
+        photos: []
+      },
+      {
+        id: '2',
+        name: 'حدائق ومطل العارضة المدرج',
+        species: 'بونسيانا حمراء، كف مريم، ياسمين هندي',
+        treeCount: 185,
+        status: 'قيد التنفيذ',
+        lat: 17.0512,
+        lng: 43.0924,
+        notes: 'تشجير المصاطب والمنحدرات بأنواع تتحمل البيئة الجبلية',
+        photos: []
+      }
+    ];
+    persist();
+  }
+
+  function persist() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(sites));
+  }
+
+  function switchTab(tab) {
+    document.getElementById('tabList').classList.toggle('active', tab === 'list');
+    document.getElementById('tabMap').classList.toggle('active', tab === 'map');
+    document.getElementById('listView').style.display = tab === 'list' ? 'block' : 'none';
+    document.getElementById('mapView').style.display = tab === 'map' ? 'block' : 'none';
+    if (tab === 'map') {
+      initMap();
+      setTimeout(() => map.invalidateSize(), 150);
+    }
+  }
+
+  function initMap() {
+    if (!map) {
+      map = L.map('map').setView(DEFAULT_COORDS, 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+      }).addTo(map);
+      markersLayer = L.layerGroup().addTo(map);
+    }
+    markersLayer.clearLayers();
+    sites.forEach(site => {
+      if (site.lat && site.lng) {
+        L.marker([site.lat, site.lng])
+          .addTo(markersLayer)
+          .bindPopup(`<strong>${site.name}</strong><br>الأنواع: ${site.species}<br>العدد: ${site.treeCount} شجرة<br>الحالة: ${site.status}`);
+      }
+    });
+  }
+
+  function renderAll() {
+    const q = document.getElementById('searchInput').value.trim().toLowerCase();
+    const filter = document.getElementById('statusFilter').value;
+
+    document.getElementById('statSites').textContent = sites.length;
+    document.getElementById('statTrees').textContent = sites.reduce((sum, s) => sum + Number(s.treeCount || 0), 0);
+    document.getElementById('statDone').textContent = sites.filter(s => s.status === 'مكتمل').length;
+
+    const filtered = sites.filter(s => {
+      const matchText = s.name.toLowerCase().includes(q) || s.species.toLowerCase().includes(q);
+      const matchStatus = filter === 'all' || s.status === filter;
+      return matchText && matchStatus;
+    });
+
+    const container = document.getElementById('sitesContainer');
+    if (filtered.length === 0) {
+      container.innerHTML = '<div class="empty-state">لا توجد مواقع مطابقة حالياً. اضغطي على <strong>+ إضافة موقع تشجير</strong> للبدء.</div>';
+      return;
+    }
+
+    container.innerHTML = filtered.map(site => {
+      const statusClass = site.status === 'مكتمل' ? 'status-done' : (site.status === 'قيد التنفيذ' ? 'status-progress' : 'status-planned');
+      const photosHtml = (site.photos || []).map(src => `<img src="${src}" onclick="viewImage('${src}')" alt="صورة" />`).join('');
+      return `
+        <article class="site-card">
+          <div class="site-header">
+            <h3 class="site-title">${site.name}</h3>
+            <span class="badge ${statusClass}">${site.status}</span>
+          </div>
+          <div class="site-meta">
+            <div>🌱 <strong>الأنواع:</strong> ${site.species}</div>
+            <div>🌳 <strong>العدد:</strong> ${site.treeCount} شجرة/شتلة</div>
+            ${site.notes ? `<div>📝 <strong>ملاحظات:</strong> ${site.notes}</div>` : ''}
+          </div>
+          ${photosHtml ? `<div class="site-photos">${photosHtml}</div>` : ''}
+          <div class="card-actions">
+            <button class="btn-sm" onclick="editSite('${site.id}')">✏️ تعديل</button>
+            <button class="btn-sm btn-danger" onclick="deleteSite('${site.id}')">🗑️ حذف</button>
+          </div>
+        </article>
+      `;
+    }).join('');
+  }
+
+  function openModal() {
+    document.getElementById('siteForm').reset();
+    document.getElementById('editId').value = '';
+    document.getElementById('modalTitle').textContent = 'إضافة موقع تشجير جديد';
+    tempPhotos = [];
+    renderPreviews();
+    document.getElementById('siteModal').classList.add('open');
+  }
+
+  function closeModal() {
+    document.getElementById('siteModal').classList.remove('open');
+  }
+
+  function editSite(id) {
+    const site = sites.find(s => s.id === id);
+    if (!site) return;
+    document.getElementById('editId').value = site.id;
+    document.getElementById('modalTitle').textContent = 'تعديل بيانات الموقع';
+    document.getElementById('siteName').value = site.name;
+    document.getElementById('species').value = site.species;
+    document.getElementById('treeCount').value = site.treeCount;
+    document.getElementById('status').value = site.status;
+    document.getElementById('lat').value = site.lat || '';
+    document.getElementById('lng').value = site.lng || '';
+    document.getElementById('notes').value = site.notes || '';
+    tempPhotos = [...(site.photos || [])];
+    renderPreviews();
+    document.getElementById('siteModal').classList.add('open');
+  }
+
+  function deleteSite(id) {
+    if (!confirm('هل تريدين حذف هذا الموقع؟')) return;
+    sites = sites.filter(s => s.id !== id);
+    persist();
+    renderAll();
+  }
+
+  function getLocation() {
+    if (!navigator.geolocation) {
+      alert('المتصفح لا يدعم تحديد الموقع التلقائي.');
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        document.getElementById('lat').value = pos.coords.latitude.toFixed(6);
+        document.getElementById('lng').value = pos.coords.longitude.toFixed(6);
+      },
+      () => alert('تعذر الوصول للموقع. تأكدي من تفعيل خدمات الموقع لمتصفح Safari.')
+    );
+  }
+
+  function handlePhotos(event) {
+    const files = Array.from(event.target.files);
+    files.forEach(file => {
+      const reader = new FileReader();
+      reader.onload = e => {
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxW = 900;
+          const scale = Math.min(1, maxW / img.width);
+          canvas.width = img.width * scale;
+          canvas.height = img.height * scale;
+          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+          tempPhotos.push(canvas.toDataURL('image/jpeg', 0.72));
+          renderPreviews();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function renderPreviews() {
+    document.getElementById('photoPreview').innerHTML = tempPhotos
+      .map(src => `<img src="${src}" alt="معاينة" />`)
+      .join('');
+  }
+
+  function saveSite(event) {
+    event.preventDefault();
+    const id = document.getElementById('editId').value;
+    const data = {
+      id: id || Date.now().toString(),
+      name: document.getElementById('siteName').value.trim(),
+      species: document.getElementById('species').value.trim(),
+      treeCount: Number(document.getElementById('treeCount').value),
+      status: document.getElementById('status').value,
+      lat: parseFloat(document.getElementById('lat').value) || DEFAULT_COORDS[0],
+      lng: parseFloat(document.getElementById('lng').value) || DEFAULT_COORDS[1],
+      notes: document.getElementById('notes').value.trim(),
+      photos: tempPhotos
+    };
+
+    if (id) {
+      sites = sites.map(s => (s.id === id ? data : s));
+    } else {
+      sites.unshift(data);
+    }
+
+    persist();
+    renderAll();
+    closeModal();
+  }
+
+  function viewImage(src) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightbox').classList.add('open');
+  }
+
+  function exportData() {
+    const blob = new Blob([JSON.stringify(sites, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `تقرير-تشجير-العارضة-${new Date().toISOString().slice(0,10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  }
+
+  function importData(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      try {
+        const imported = JSON.parse(e.target.result);
+        if (Array.isArray(imported)) {
+          sites = imported;
+          persist();
+          renderAll();
+          alert('تم استيراد النسخة الاحتياطية بنجاح.');
+        }
+      } catch {
+        alert('ملف النسخة الاحتياطية غير صالح.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  renderAll();
+</script>
+</body>
+</html>
