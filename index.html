@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="أطلس العارضة الأخضر" />
   <meta name="theme-color" content="#0b2e1d" />
-  <title>أطلس العارضة الأخضر — التوثيق الجغرافي والتشجير</title>
+  <title>أطلس العارضة الأخضر</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -745,7 +745,7 @@
   </div>
 
   <script>
-    const ATLAS_STORAGE_KEY = 'al_aridah_green_atlas_v5';
+    const ATLAS_STORAGE_KEY = 'al_aridah_green_atlas_v6';
     const BASE_LAT = 17.0436;
     const BASE_LNG = 43.0819;
 
@@ -768,40 +768,4 @@
     let pointerDownPos = { x: 0, y: 0 };
 
     if (entries.length === 0) {
-      entries = [
-        {
-          id: 'p-101',
-          type: 'point',
-          name: 'دوار بطحان — العارضة',
-          species: 'تبوبيا صفراء، فيكس نتدا، جهنمية',
-          trees: 240,
-          status: 'مكتمل',
-          lat: 17.0436,
-          lng: 43.0819,
-          notes: 'تنسيق أشجار وزهور بمحاذاة الدوار',
-          photos: []
-        },
-        {
-          id: 's-201',
-          type: 'street',
-          streetCategory: 'مزروع',
-          name: 'شارع مطل العارضة الرئيسي',
-          species: 'بونسيانا حمراء، كف مريم، ياسمين هندي',
-          trees: 185,
-          status: 'مكتمل',
-          coords: [
-            [17.0465, 43.0845],
-            [17.0495, 43.0885],
-            [17.0525, 43.0935]
-          ],
-          notes: 'مسار مشجر على جانبي الطريق',
-          photos: []
-        },
-        {
-          id: 's-202',
-          type: 'street',
-          streetCategory: 'غير مزروع',
-          name: 'شارع الوادي الشرقي',
-          species: '',
-          trees: 0,
-          status: 'مخطط
+      entries =
