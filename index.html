@@ -41,7 +41,7 @@
       height: 100%;
       overflow: hidden;
       font-family: 'Tajawal', sans-serif;
-      background: var(--forest-deep);
+      background: #1b3b2b;
       color: var(--text);
     }
 
@@ -51,9 +51,9 @@
       width: 100%;
       height: 100%;
       z-index: 1;
+      background: #dce7e0;
     }
 
-    /* Top Stack */
     .top-stack {
       position: fixed;
       top: calc(env(safe-area-inset-top) + 10px);
@@ -194,7 +194,6 @@
       color: #fff;
     }
 
-    /* Drawing Bar when drawing a street */
     .draw-banner {
       display: none;
       pointer-events: auto;
@@ -245,7 +244,6 @@
       cursor: pointer;
     }
 
-    /* Hint Pill */
     .map-hint {
       position: fixed;
       bottom: calc(env(safe-area-inset-bottom) + 86px);
@@ -265,7 +263,6 @@
       pointer-events: none;
     }
 
-    /* Bottom Dock */
     .bottom-dock {
       position: fixed;
       bottom: calc(env(safe-area-inset-bottom) + 12px);
@@ -342,7 +339,6 @@
       cursor: pointer;
     }
 
-    /* Tree Marker Icon */
     .tree-marker-wrap {
       display: flex;
       align-items: center;
@@ -355,7 +351,6 @@
       transform: scale(1.12);
     }
 
-    /* Drawer & Modal */
     .drawer, .modal {
       display: none;
       position: fixed;
@@ -409,7 +404,6 @@
       cursor: pointer;
     }
 
-    /* Street Filter Tabs inside Drawer */
     .filter-tabs {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -630,7 +624,7 @@
     </div>
 
     <div class="draw-banner" id="drawBanner">
-      <span id="drawStatusText">اضغطي على نقاط الشارع على الخريطة لتحديد مساره (0 نقاط)</span>
+      <span id="drawStatusText">اضغط على نقاط الشارع على الخريطة لتحديد مساره (0 نقاط)</span>
       <div class="draw-actions">
         <button class="btn-finish-draw" onclick="finishStreetDrawing()">✓ حفظ الشارع</button>
         <button class="btn-cancel-draw" onclick="cancelStreetDrawing()">إلغاء</button>
@@ -638,7 +632,7 @@
     </div>
   </div>
 
-  <div class="map-hint" id="mapHint">اضغطي على أي نقطة في الخريطة لإضافة شجرة/موقع أو بدّلي إلى «تحديد شارع»</div>
+  <div class="map-hint" id="mapHint">اضغط على أي نقطة في الخريطة لإضافة شجرة/موقع أو بدّل إلى «تحديد شارع»</div>
 
   <div class="bottom-dock">
     <div class="dock-stats">
@@ -668,7 +662,6 @@
     </div>
   </div>
 
-  <!-- Entry Modal (Point or Street) -->
   <div class="modal" id="entryModal">
     <div class="modal-card">
       <div class="modal-top">
@@ -688,39 +681,4 @@
         <input type="hidden" id="entryLng" />
 
         <div class="field" id="streetCategoryField" style="display:none;">
-          <label>تصنيف الشارع *</label>
-          <select id="streetCategory" onchange="toggleStreetPlantingInputs()">
-            <option value="مزروع">شوارع مزروعة</option>
-            <option value="غير مزروع">شوارع غير مزروعة</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label id="nameLabel">اسم الموقع أو الشارع *</label>
-          <input type="text" id="entryName" required placeholder="مثال: شارع الملك عبدالعزيز / مطل العارضة" />
-        </div>
-
-        <div id="plantingDetailsGroup">
-          <div class="field">
-            <label>الأنواع النباتية</label>
-            <input type="text" id="entrySpecies" placeholder="مثال: بونسيانا حمراء، تبوبيا صفراء، فيكس نتدا" />
-          </div>
-
-          <div class="two-cols">
-            <div class="field">
-              <label>عدد الأشجار</label>
-              <input type="number" id="entryTrees" min="0" placeholder="120" />
-            </div>
-            <div class="field">
-              <label>الحالة</label>
-              <select id="entryStatus">
-                <option value="مكتمل">مكتمل</option>
-                <option value="قيد التنفيذ">قيد التنفيذ</option>
-                <option value="مخطط">مخطط</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>م
+          <label>تصنيف الش
