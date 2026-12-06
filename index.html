@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link id="leafletCss" rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
       --forest-deep: #092618;
@@ -29,7 +29,7 @@
       --border: rgba(18, 74, 47, 0.14);
       --danger: #c62828;
       --danger-bg: #fff1f1;
-      --shadow: 0 12px 30px rgba(9, 38, 24, 0.18);
+      --shadow: 0 10px 26px rgba(9, 38, 24, 0.18);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -41,7 +41,7 @@
       height: 100%;
       overflow: hidden;
       font-family: 'Tajawal', sans-serif;
-      background: #1b3b2b;
+      background: #dce7e1;
       color: var(--text);
     }
 
@@ -51,18 +51,17 @@
       width: 100%;
       height: 100%;
       z-index: 1;
-      background: #dce7e0;
     }
 
     .top-stack {
       position: fixed;
       top: calc(env(safe-area-inset-top) + 10px);
-      right: 12px;
-      left: 12px;
+      right: 10px;
+      left: 10px;
       z-index: 900;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 7px;
       pointer-events: none;
     }
 
@@ -70,28 +69,28 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .brand-pill {
       pointer-events: auto;
       background: linear-gradient(135deg, rgba(9, 38, 24, 0.96), rgba(18, 74, 47, 0.96));
-      backdrop-filter: blur(14px);
+      backdrop-filter: blur(12px);
       color: #fff;
       border: 1px solid rgba(200, 157, 60, 0.6);
-      border-radius: 18px;
-      padding: 7px 12px;
+      border-radius: 16px;
+      padding: 6px 11px;
       display: flex;
       align-items: center;
-      gap: 9px;
+      gap: 8px;
       box-shadow: var(--shadow);
     }
 
     .brand-badge {
-      width: 34px;
-      height: 34px;
-      border-radius: 11px;
+      width: 30px;
+      height: 30px;
+      border-radius: 10px;
       background: rgba(200, 157, 60, 0.2);
       border: 1px solid rgba(232, 199, 118, 0.5);
       display: grid;
@@ -101,7 +100,7 @@
 
     .brand-title {
       margin: 0;
-      font-size: 0.96rem;
+      font-size: 0.9rem;
       font-weight: 800;
       line-height: 1.15;
       color: #fff;
@@ -109,8 +108,8 @@
     }
 
     .brand-sub {
-      margin: 2px 0 0;
-      font-size: 0.68rem;
+      margin: 1px 0 0;
+      font-size: 0.65rem;
       color: var(--gold-light);
       font-weight: 500;
       white-space: nowrap;
@@ -119,17 +118,17 @@
     .top-actions {
       pointer-events: auto;
       display: flex;
-      gap: 6px;
+      gap: 5px;
     }
 
     .icon-btn {
       background: var(--surface);
       color: var(--forest-deep);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 8px 11px;
+      border-radius: 13px;
+      padding: 7px 10px;
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 800;
       box-shadow: var(--shadow);
       cursor: pointer;
@@ -149,19 +148,19 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       flex-wrap: wrap;
     }
 
     .layer-switcher, .mode-switcher {
       pointer-events: auto;
       background: var(--surface);
-      backdrop-filter: blur(12px);
+      backdrop-filter: blur(10px);
       border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 4px;
+      border-radius: 14px;
+      padding: 3px;
       display: flex;
-      gap: 4px;
+      gap: 3px;
       box-shadow: var(--shadow);
     }
 
@@ -170,13 +169,12 @@
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 800;
-      padding: 6px 10px;
-      border-radius: 11px;
+      padding: 5px 8px;
+      border-radius: 10px;
       cursor: pointer;
       white-space: nowrap;
-      transition: all 0.16s ease;
     }
 
     .layer-btn.active {
@@ -200,7 +198,7 @@
       background: rgba(9, 38, 24, 0.95);
       color: #fff;
       border: 1px solid var(--gold-light);
-      border-radius: 16px;
+      border-radius: 15px;
       padding: 8px 12px;
       box-shadow: var(--shadow);
       align-items: center;
@@ -211,14 +209,11 @@
     .draw-banner.active { display: flex; }
 
     .draw-banner span {
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 700;
     }
 
-    .draw-actions {
-      display: flex;
-      gap: 6px;
-    }
+    .draw-actions { display: flex; gap: 6px; }
 
     .btn-finish-draw {
       background: var(--gold);
@@ -227,26 +222,26 @@
       border-radius: 10px;
       padding: 5px 10px;
       font-family: inherit;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 800;
       cursor: pointer;
     }
 
     .btn-cancel-draw {
-      background: rgba(255, 255, 255, 0.15);
+      background: rgba(255, 255, 255, 0.16);
       color: #fff;
       border: none;
       border-radius: 10px;
       padding: 5px 9px;
       font-family: inherit;
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       font-weight: 700;
       cursor: pointer;
     }
 
     .map-hint {
       position: fixed;
-      bottom: calc(env(safe-area-inset-bottom) + 86px);
+      bottom: calc(env(safe-area-inset-bottom) + 84px);
       left: 50%;
       transform: translateX(-50%);
       z-index: 850;
@@ -255,7 +250,7 @@
       border: 1px solid rgba(200, 157, 60, 0.45);
       border-radius: 999px;
       padding: 6px 14px;
-      font-size: 0.75rem;
+      font-size: 0.73rem;
       font-weight: 700;
       box-shadow: var(--shadow);
       max-width: 92vw;
@@ -265,26 +260,26 @@
 
     .bottom-dock {
       position: fixed;
-      bottom: calc(env(safe-area-inset-bottom) + 12px);
-      right: 12px;
-      left: 12px;
+      bottom: calc(env(safe-area-inset-bottom) + 10px);
+      right: 10px;
+      left: 10px;
       z-index: 890;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
       background: var(--surface);
       backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 8px 12px;
+      border-radius: 20px;
+      padding: 7px 10px;
       box-shadow: var(--shadow);
     }
 
     .dock-stats {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       overflow-x: auto;
     }
 
@@ -292,7 +287,7 @@
 
     .dock-stat strong {
       display: block;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 800;
       color: var(--forest-deep);
       line-height: 1.1;
@@ -302,41 +297,43 @@
     .dock-stat.unplanted strong { color: var(--unplanted); }
 
     .dock-stat span {
-      font-size: 0.66rem;
+      font-size: 0.64rem;
       color: var(--muted);
     }
 
     .dock-divider {
       width: 1px;
-      height: 24px;
+      height: 22px;
       background: var(--border);
       flex-shrink: 0;
     }
 
-    .dock-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .dock-actions { display: flex; gap: 5px; flex-shrink: 0; }
 
     .btn-sites {
       background: var(--surface-muted);
       color: var(--forest-deep);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 9px 11px;
+      border-radius: 13px;
+      padding: 8px 10px;
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .btn-gps-float {
       background: linear-gradient(135deg, var(--forest-deep), var(--forest-mid));
       color: #fff;
       border: 1px solid rgba(200, 157, 60, 0.5);
-      border-radius: 14px;
-      padding: 9px 12px;
+      border-radius: 13px;
+      padding: 8px 11px;
       font-family: inherit;
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 800;
       cursor: pointer;
+      white-space: nowrap;
     }
 
     .tree-marker-wrap {
@@ -344,11 +341,6 @@
       align-items: center;
       justify-content: center;
       filter: drop-shadow(0 5px 8px rgba(9, 38, 24, 0.35));
-      transition: transform 0.15s ease;
-    }
-
-    .tree-marker-wrap:hover {
-      transform: scale(1.12);
     }
 
     .drawer, .modal {
@@ -418,7 +410,7 @@
       border-radius: 12px;
       padding: 7px 6px;
       font-family: inherit;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 800;
       cursor: pointer;
       text-align: center;
@@ -508,15 +500,8 @@
       margin-inline-start: 6px;
     }
 
-    .badge-planted {
-      background: #e6f4ec;
-      color: #124a2f;
-    }
-
-    .badge-unplanted {
-      background: var(--unplanted-soft);
-      color: #334155;
-    }
+    .badge-planted { background: #e6f4ec; color: #124a2f; }
+    .badge-unplanted { background: var(--unplanted-soft); color: #334155; }
 
     .site-item h3 {
       margin: 0;
@@ -594,7 +579,7 @@
     <header class="top-bar">
       <div class="brand-pill">
         <div class="brand-badge">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
             <path d="M12 3C7.8 3 5 6.4 5 9.8C5 13.1 7.8 15 11 15.3V21H13V15.3C16.2 15 19 13.1 19 9.8C19 6.4 16.2 3 12 3Z" fill="#e8c776"/>
           </svg>
         </div>
@@ -624,7 +609,7 @@
     </div>
 
     <div class="draw-banner" id="drawBanner">
-      <span id="drawStatusText">اضغط على نقاط الشارع على الخريطة لتحديد مساره (0 نقاط)</span>
+      <span id="drawStatusText">اضغطي على نقاط الشارع على الخريطة لتحديد مساره (0 نقاط)</span>
       <div class="draw-actions">
         <button class="btn-finish-draw" onclick="finishStreetDrawing()">✓ حفظ الشارع</button>
         <button class="btn-cancel-draw" onclick="cancelStreetDrawing()">إلغاء</button>
@@ -632,7 +617,7 @@
     </div>
   </div>
 
-  <div class="map-hint" id="mapHint">اضغط على أي نقطة في الخريطة لإضافة شجرة/موقع أو بدّل إلى «تحديد شارع»</div>
+  <div class="map-hint" id="mapHint">اضغطي على أي نقطة في الخريطة لإضافة شجرة أو بدّلي إلى «تحديد شارع»</div>
 
   <div class="bottom-dock">
     <div class="dock-stats">
@@ -657,7 +642,7 @@
       </div>
     </div>
     <div class="dock-actions">
-      <button class="btn-sites" onclick="openDrawer('all')">📋 الشوارع والمواقع</button>
+      <button class="btn-sites" onclick="openDrawer('all')">📋 الشوارع</button>
       <button class="btn-gps-float" onclick="addAtMyLocation()">📍 موقعي</button>
     </div>
   </div>
@@ -681,4 +666,88 @@
         <input type="hidden" id="entryLng" />
 
         <div class="field" id="streetCategoryField" style="display:none;">
-          <label>تصنيف الش
+          <label>تصنيف الشارع *</label>
+          <select id="streetCategory" onchange="toggleStreetPlantingInputs()">
+            <option value="مزروع">شوارع مزروعة</option>
+            <option value="غير مزروع">شوارع غير مزروعة</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label id="nameLabel">اسم الموقع أو الشارع *</label>
+          <input type="text" id="entryName" required placeholder="مثال: شارع مطل العارضة / دوار بطحان" />
+        </div>
+
+        <div id="plantingDetailsGroup">
+          <div class="field">
+            <label>الأنواع النباتية</label>
+            <input type="text" id="entrySpecies" placeholder="مثال: بونسيانا حمراء، تبوبيا صفراء، فيكس نتدا" />
+          </div>
+
+          <div class="two-cols">
+            <div class="field">
+              <label>عدد الأشجار</label>
+              <input type="number" id="entryTrees" min="0" placeholder="120" />
+            </div>
+            <div class="field">
+              <label>الحالة</label>
+              <select id="entryStatus">
+                <option value="مكتمل">مكتمل</option>
+                <option value="قيد التنفيذ">قيد التنفيذ</option>
+                <option value="مخطط">مخطط</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>ملاحظات ميدانية</label>
+          <textarea id="entryNotes" rows="2" placeholder="الري، التربة، حالة الشارع، أو أولوية التشجير..."></textarea>
+        </div>
+
+        <div class="field">
+          <label>صور ميدانية (اختياري)</label>
+          <input type="file" id="entryPhotosInput" accept="image/*" multiple onchange="handlePhotoUpload(event)" />
+          <div class="preview-row" id="photoPreviewRow"></div>
+        </div>
+
+        <button type="submit" class="btn-save">حفظ في الأطلس</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="drawer" id="sitesDrawer" onclick="if(event.target === this) closeDrawer()">
+    <div class="drawer-box">
+      <div class="drawer-head">
+        <h2>سجل الشوارع والمواقع — أطلس العارضة</h2>
+        <button class="close-btn" onclick="closeDrawer()">✕</button>
+      </div>
+
+      <div class="filter-tabs">
+        <button class="filter-tab active" id="tabAll" onclick="setDrawerFilter('all')">الكل</button>
+        <button class="filter-tab" id="tabPlanted" onclick="setDrawerFilter('planted')">🌿 شوارع مزروعة</button>
+        <button class="filter-tab" id="tabUnplanted" onclick="setDrawerFilter('unplanted')">🛣️ غير مزروعة</button>
+        <button class="filter-tab" id="tabPoints" onclick="setDrawerFilter('points')">🌳 مواقع شجر</button>
+      </div>
+
+      <input type="search" class="search-box" id="drawerSearch" placeholder="ابحث باسم الشارع أو الموقع أو نوع الشجر..." oninput="renderDrawerList()" />
+      <div id="drawerList"></div>
+    </div>
+  </div>
+
+  <script>
+    const ATLAS_STORAGE_KEY = 'al_aridah_green_atlas_v3';
+    const AL_ARIDAH_CENTER = [17.0436, 43.0819];
+
+    let entries = JSON.parse(localStorage.getItem(ATLAS_STORAGE_KEY) || '[]');
+    let draftPhotos = [];
+    let draftStreetCoords = [];
+    let tempPolyline = null;
+    let tempVerticesLayer = null;
+    let interactionMode = 'point';
+    let currentDrawerFilter = 'all';
+    let map, featuresLayer;
+    let layers = {};
+
+    if (entries.length === 0) {
+      entries =
