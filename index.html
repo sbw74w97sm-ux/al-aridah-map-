@@ -1,13 +1,13 @@
-
+<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="تشجير العارضة" />
-  <meta name="theme-color" content="#14532d" />
-  <title>منصة تشجير محافظة العارضة</title>
+  <meta name="apple-mobile-web-app-title" content="أطلس العارضة الأخضر" />
+  <meta name="theme-color" content="#0b2e1d" />
+  <title>أطلس العارضة الأخضر — التوثيق الجغرافي والتشجير</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
@@ -15,700 +15,549 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <style>
     :root {
-      --primary: #14532d;
-      --primary-light: #166534;
-      --accent: #10b981;
-      --bg: #f3f6f4;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --danger: #dc2626;
-      --warning: #d97706;
+      --forest-deep: #0b2e1d;
+      --forest: #134e32;
+      --forest-mid: #1c6b45;
+      --gold: #c89d3c;
+      --gold-light: #e5c36c;
+      --gold-soft: #fbf6e8;
+      --surface: rgba(255, 255, 255, 0.96);
+      --surface-muted: #f3f7f5;
+      --text: #102118;
+      --muted: #556b5f;
+      --border: rgba(19, 78, 50, 0.14);
+      --danger: #c62828;
+      --danger-bg: #fff1f1;
+      --shadow: 0 10px 28px rgba(11, 46, 29, 0.16);
     }
+
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body {
+
+    html, body {
       margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
       font-family: 'Tajawal', sans-serif;
-      background: var(--bg);
+      background: var(--forest-deep);
       color: var(--text);
-      padding-bottom: 84px;
     }
-    header {
-      background: linear-gradient(135deg, var(--primary), var(--primary-light));
+
+    /* Fullscreen Interactive Map */
+    #map {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Top Floating Brand & Actions Bar */
+    .top-bar {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 10px);
+      right: 12px;
+      left: 12px;
+      z-index: 900;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .brand-pill {
+      pointer-events: auto;
+      background: linear-gradient(135deg, rgba(11, 46, 29, 0.94), rgba(19, 78, 50, 0.94));
+      backdrop-filter: blur(12px);
       color: #fff;
-      padding: calc(env(safe-area-inset-top) + 14px) 16px 16px;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      box-shadow: 0 2px 12px rgba(0,0,0,0.12);
+      border: 1px solid rgba(200, 157, 60, 0.55);
+      border-radius: 20px;
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: var(--shadow);
     }
-    .header-top {
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      background: rgba(200, 157, 60, 0.2);
+      border: 1px solid rgba(229, 195, 108, 0.45);
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: #fff;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.7rem;
+      color: var(--gold-light);
+      font-weight: 500;
+    }
+
+    .top-actions {
+      pointer-events: auto;
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: var(--surface);
+      color: var(--forest-deep);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 11px;
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+    }
+
+    .icon-btn.gold-btn {
+      background: linear-gradient(135deg, var(--gold), #b5892b);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.35);
+    }
+
+    /* Layer Switcher Pill Strip */
+    .layer-switcher {
+      position: fixed;
+      top: calc(env(safe-area-inset-top) + 70px);
+      right: 12px;
+      z-index: 880;
+      background: var(--surface);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 4px;
+      display: flex;
+      gap: 4px;
+      box-shadow: var(--shadow);
+    }
+
+    .layer-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.76rem;
+      font-weight: 800;
+      padding: 6px 10px;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .layer-btn.active {
+      background: var(--forest);
+      color: #fff;
+    }
+
+    /* Tap Hint Toast */
+    .map-hint {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom) + 84px);
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 850;
+      background: rgba(11, 46, 29, 0.9);
+      color: #fff;
+      border: 1px solid rgba(200, 157, 60, 0.45);
+      border-radius: 999px;
+      padding: 7px 15px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+      pointer-events: none;
+    }
+
+    /* Bottom Stats & Drawer Trigger */
+    .bottom-dock {
+      position: fixed;
+      bottom: calc(env(safe-area-inset-bottom) + 12px);
+      right: 12px;
+      left: 12px;
+      z-index: 890;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 8px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .dock-stats {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .dock-stat {
+      text-align: center;
+    }
+
+    .dock-stat strong {
+      display: block;
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--forest-deep);
+      line-height: 1.1;
+    }
+
+    .dock-stat span {
+      font-size: 0.68rem;
+      color: var(--muted);
+    }
+
+    .dock-divider {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+    }
+
+    .dock-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-sites {
+      background: var(--surface-muted);
+      color: var(--forest-deep);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-gps-float {
+      background: linear-gradient(135deg, var(--forest-deep), var(--forest-mid));
+      color: #fff;
+      border: 1px solid rgba(200, 157, 60, 0.5);
+      border-radius: 14px;
+      padding: 9px 13px;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Slide-up Sites Drawer */
+    .drawer {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 22, 15, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 1500;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .drawer.open { display: flex; }
+
+    .drawer-box {
+      background: var(--surface);
+      width: 100%;
+      max-width: 640px;
+      max-height: 78vh;
+      border-radius: 26px 26px 0 0;
+      padding: 18px 16px calc(env(safe-area-inset-bottom) + 20px);
+      overflow-y: auto;
+      box-shadow: var(--shadow);
+    }
+
+    .drawer-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .drawer-head h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--forest-deep);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      margin-bottom: 10px;
+    }
+
+    .site-item {
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 16px;
+      padding: 12px;
+      margin-bottom: 8px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 10px;
     }
-    header h1 {
+
+    .site-item h3 {
       margin: 0;
-      font-size: 1.2rem;
-      font-weight: 800;
-    }
-    header p {
-      margin: 2px 0 0;
-      font-size: 0.82rem;
-      opacity: 0.9;
-    }
-    .backup-actions {
-      display: flex;
-      gap: 6px;
-    }
-    .btn-ghost {
-      background: rgba(255,255,255,0.16);
-      color: #fff;
-      border: 1px solid rgba(255,255,255,0.28);
-      border-radius: 10px;
-      padding: 6px 10px;
-      font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .stats {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      padding: 12px 14px 4px;
-    }
-    .stat-card {
-      background: var(--card);
-      border-radius: 14px;
-      padding: 10px;
-      text-align: center;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
-      border: 1px solid var(--border);
-    }
-    .stat-card strong {
-      display: block;
-      font-size: 1.25rem;
-      color: var(--primary);
-      font-weight: 800;
-    }
-    .stat-card span {
-      font-size: 0.76rem;
-      color: var(--muted);
-    }
-    .tabs {
-      display: flex;
-      gap: 8px;
-      padding: 10px 14px;
-    }
-    .tab-btn {
-      flex: 1;
-      padding: 10px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      border-radius: 12px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.9rem;
-      color: var(--muted);
-      cursor: pointer;
-    }
-    .tab-btn.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
-    .container { padding: 0 14px; }
-    #map {
-      height: 360px;
-      border-radius: 16px;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-      z-index: 1;
-    }
-    .toolbar {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-    .search-input, .filter-select {
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card);
-      font-family: inherit;
-      font-size: 0.88rem;
-      color: var(--text);
-    }
-    .search-input { flex: 1; }
-    .site-card {
-      background: var(--card);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 12px;
-      border: 1px solid var(--border);
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-    }
-    .site-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 8px;
-    }
-    .site-title {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--primary);
-    }
-    .badge {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      white-space: nowrap;
-    }
-    .status-done { background: #dcfce7; color: #166534; }
-    .status-progress { background: #fef3c7; color: #92400e; }
-    .status-planned { background: #e0f2fe; color: #075985; }
-    .site-meta {
-      margin: 8px 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-      line-height: 1.6;
-    }
-    .site-meta strong { color: var(--text); }
-    .site-photos {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 6px 0;
-    }
-    .site-photos img {
-      width: 84px;
-      height: 84px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      flex-shrink: 0;
-      cursor: pointer;
-    }
-    .card-actions {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-      border-top: 1px solid var(--border);
-      padding-top: 10px;
-    }
-    .btn-sm {
-      flex: 1;
-      padding: 8px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      font-family: inherit;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--text);
-    }
-    .btn-danger { color: var(--danger); border-color: #fecaca; background: #fef2f2; }
-    .fab {
-      position: fixed;
-      bottom: calc(env(safe-area-inset-bottom) + 18px);
-      left: 18px;
-      background: var(--primary);
-      color: #fff;
-      border: none;
-      border-radius: 999px;
-      padding: 14px 20px;
-      font-family: inherit;
       font-size: 0.95rem;
       font-weight: 800;
-      box-shadow: 0 6px 18px rgba(20, 83, 45, 0.35);
-      cursor: pointer;
-      z-index: 900;
+      color: var(--forest-deep);
     }
+
+    .site-item p {
+      margin: 3px 0 0;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .site-item-btns {
+      display: flex;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+
+    /* Inline / Direct Map Entry Modal */
     .modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(8, 22, 15, 0.58);
+      backdrop-filter: blur(3px);
       z-index: 2000;
       align-items: flex-end;
       justify-content: center;
     }
+
     .modal.open { display: flex; }
-    .modal-content {
-      background: var(--card);
+
+    .modal-card {
+      background: var(--surface);
       width: 100%;
-      max-width: 540px;
-      max-height: 90vh;
+      max-width: 560px;
+      max-height: 88vh;
       overflow-y: auto;
-      border-radius: 22px 22px 0 0;
-      padding: 18px 16px calc(env(safe-area-inset-bottom) + 20px);
+      border-radius: 26px 26px 0 0;
+      padding: 18px 16px calc(env(safe-area-inset-bottom) + 22px);
+      box-shadow: var(--shadow);
+      border-top: 3px solid var(--gold);
     }
-    .modal-header {
+
+    .modal-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
     }
-    .modal-header h2 { margin: 0; font-size: 1.1rem; color: var(--primary); }
+
+    .modal-top h2 {
+      margin: 0;
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--forest-deep);
+    }
+
+    .coord-pill {
+      background: var(--gold-soft);
+      border: 1px solid rgba(200, 157, 60, 0.45);
+      color: #6f4e08;
+      border-radius: 12px;
+      padding: 7px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
     .close-btn {
-      background: #f1f5f9;
-      border: none;
       width: 32px;
       height: 32px;
       border-radius: 50%;
-      font-size: 1.1rem;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-size: 1rem;
       cursor: pointer;
     }
-    .form-group { margin-bottom: 12px; }
-    .form-group label {
+
+    .field { margin-bottom: 11px; }
+    .field label {
       display: block;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       margin-bottom: 5px;
+      color: var(--forest-deep);
     }
-    .form-group input, .form-group select, .form-group textarea {
+
+    .field input, .field select, .field textarea {
       width: 100%;
       padding: 10px 12px;
-      border-radius: 12px;
+      border-radius: 13px;
       border: 1px solid var(--border);
+      background: var(--surface-muted);
       font-family: inherit;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
+      color: var(--text);
     }
-    .coords-row {
+
+    .two-cols {
       display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 6px;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
     }
-    .btn-gps {
-      background: #ecfdf5;
-      color: var(--primary);
-      border: 1px solid #a7f3d0;
-      border-radius: 12px;
-      padding: 0 12px;
-      font-family: inherit;
-      font-weight: 700;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .btn-primary {
+
+    .btn-save {
       width: 100%;
       padding: 13px;
-      background: var(--primary);
-      color: #fff;
       border: none;
-      border-radius: 14px;
+      border-radius: 15px;
+      background: linear-gradient(135deg, var(--forest-deep), var(--forest-mid));
+      color: #fff;
       font-family: inherit;
-      font-size: 1rem;
+      font-size: 0.96rem;
       font-weight: 800;
       cursor: pointer;
+      box-shadow: var(--shadow);
       margin-top: 6px;
     }
-    .preview-grid {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-top: 8px;
+
+    .btn-mini {
+      padding: 6px 9px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      font-family: inherit;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .preview-grid img {
-      width: 68px;
-      height: 68px;
+
+    .btn-mini.danger {
+      color: var(--danger);
+      background: var(--danger-bg);
+      border-color: #f3c6c6;
+    }
+
+    .preview-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .preview-row img {
+      width: 64px;
+      height: 64px;
       object-fit: cover;
       border-radius: 10px;
       border: 1px solid var(--border);
     }
-    .empty-state {
-      text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-      background: var(--card);
-      border-radius: 16px;
-      border: 1px dashed var(--border);
+
+    /* Popup styling */
+    .leaflet-popup-content {
+      font-family: 'Tajawal', sans-serif !important;
+      margin: 10px 12px !important;
+      line-height: 1.55 !important;
+      min-width: 190px;
     }
-    .lightbox {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.9);
-      z-index: 3000;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
+
+    .popup-title {
+      font-weight: 800;
+      font-size: 0.95rem;
+      color: #0b2e1d;
+      margin-bottom: 4px;
     }
-    .lightbox.open { display: flex; }
-    .lightbox img { max-width: 100%; max-height: 88vh; border-radius: 12px; }
+
+    .popup-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
 
-<header>
-  <div class="header-top">
-    <div>
-      <h1>🌿 تشجير محافظة العارضة</h1>
-      <p>منصة متابعة وتوثيق مواقع التشجير الميدانية</p>
+  <div id="map"></div>
+
+  <!-- Top Brand & Map Save Actions -->
+  <header class="top-bar">
+    <div class="brand-pill">
+      <div class="brand-badge">🌿</div>
+      <div>
+        <h1 class="brand-title">أطلس العارضة الأخضر</h1>
+        <p class="brand-sub">خريطة التشجير والتوثيق الميداني</p>
+      </div>
     </div>
-    <div class="backup-actions">
-      <button class="btn-ghost" onclick="exportData()">حفظ وتصدير</button>
-      <button class="btn-ghost" onclick="document.getElementById('importFile').click()">استيراد</button>
-      <input type="file" id="importFile" accept=".json" hidden onchange="importData(event)" />
+    <div class="top-actions">
+      <button class="icon-btn gold-btn" onclick="saveMapAtlas()">💾 حفظ الخريطة</button>
+      <button class="icon-btn" onclick="document.getElementById('importAtlasInput').click()">📂 استعادة</button>
+      <input type="file" id="importAtlasInput" accept=".json" hidden onchange="importMapAtlas(event)" />
+    </div>
+  </header>
+
+  <!-- Map Layer Switcher -->
+  <div class="layer-switcher" role="group" aria-label="نوع الخريطة">
+    <button class="layer-btn active" id="btnTopo" onclick="setMapLayer('topo')">⛰️ تضاريس</button>
+    <button class="layer-btn" id="btnSat" onclick="setMapLayer('sat')">🛰️ أقمار صناعية</button>
+    <button class="layer-btn" id="btnStreet" onclick="setMapLayer('street')">🗺️ شوارع</button>
+  </div>
+
+  <div class="map-hint">اضغطي على أي نقطة في الخريطة للكتابة والتسجيل مباشرة</div>
+
+  <!-- Bottom Stats & Quick Controls -->
+  <div class="bottom-dock">
+    <div class="dock-stats">
+      <div class="dock-stat">
+        <strong id="countSites">0</strong>
+        <span>مواقع</span>
+      </div>
+      <div class="dock-divider"></div>
+      <div class="dock-stat">
+        <strong id="countTrees">0</strong>
+        <span>شجرة</span>
+      </div>
+    </div>
+    <div class="dock-actions">
+      <button class="btn-sites" onclick="openDrawer()">📋 السجل</button>
+      <button class="btn-gps-float" onclick="addAtMyLocation()">📍 موقعي</button>
     </div>
   </div>
-</header>
 
-<section class="stats">
-  <div class="stat-card">
-    <strong id="statSites">0</strong>
-    <span>إجمالي المواقع</span>
-  </div>
-  <div class="stat-card">
-    <strong id="statTrees">0</strong>
-    <span>إجمالي الأشجار</span>
-  </div>
-  <div class="stat-card">
-    <strong id="statDone">0</strong>
-    <span>مواقع مكتملة</span>
-  </div>
-</section>
-
-<div class="tabs">
-  <button class="tab-btn active" id="tabList" onclick="switchTab('list')">📋 قائمة المواقع</button>
-  <button class="tab-btn" id="tabMap" onclick="switchTab('map')">🗺️ الخريطة التفاعلية</button>
-</div>
-
-<main class="container">
-  <div id="listView">
-    <div class="toolbar">
-      <input type="search" id="searchInput" class="search-input" placeholder="ابحث باسم الموقع أو نوع الشجر..." oninput="renderAll()" />
-      <select id="statusFilter" class="filter-select" onchange="renderAll()">
-        <option value="all">الكل</option>
-        <option value="مكتمل">مكتمل</option>
-        <option value="قيد التنفيذ">قيد التنفيذ</option>
-        <option value="مخطط">مخطط</option>
-      </select>
-    </div>
-    <div id="sitesContainer"></div>
-  </div>
-
-  <div id="mapView" style="display:none;">
-    <div id="map"></div>
-  </div>
-</main>
-
-<button class="fab" onclick="openModal()">+ إضافة موقع تشجير</button>
-
-<div class="modal" id="siteModal">
-  <div class="modal-content">
-    <div class="modal-header">
-      <h2 id="modalTitle">إضافة موقع تشجير جديد</h2>
-      <button class="close-btn" onclick="closeModal()">✕</button>
-    </div>
-    <form id="siteForm" onsubmit="saveSite(event)">
-      <input type="hidden" id="editId" />
-      <div class="form-group">
-        <label>اسم الموقع / المشروع *</label>
-        <input type="text" id="siteName" required placeholder="مثال: دوار بطحان / مطل العارضة" />
-      </div>
-      <div class="form-group">
-        <label>الأنواع النباتية المزروعة *</label>
-        <input type="text" id="species" required placeholder="مثال: بونسيانا، تبوبيا صفراء، فيكس نتدا، جهنمية" />
-      </div>
-      <div class="form-group">
-        <label>عدد الأشجار / الشتلات *</label>
-        <input type="number" id="treeCount" required min="1" placeholder="مثال: 150" />
-      </div>
-      <div class="form-group">
-        <label>حالة التنفيذ</label>
-        <select id="status">
-          <option value="مكتمل">مكتمل</option>
-          <option value="قيد التنفيذ">قيد التنفيذ</option>
-          <option value="مخطط">مخطط</option>
-        </select>
-      </div>
-      <div class="form-group">
-        <label>الإحداثيات الجغرافية (العارضة)</label>
-        <div class="coords-row">
-          <input type="number" step="any" id="lat" placeholder="خط العرض (17.04)" />
-          <input type="number" step="any" id="lng" placeholder="خط الطول (43.08)" />
-          <button type="button" class="btn-gps" onclick="getLocation()">📍 موقعي</button>
-        </div>
-      </div>
-      <div class="form-group">
-        <label>ملاحظات ميدانية (الري، التربة، المسافات)</label>
-        <textarea id="notes" rows="2" placeholder="أي ملاحظات فنية عن الموقع..."></textarea>
-      </div>
-      <div class="form-group">
-        <label>صور الموقع الميدانية</label>
-        <input type="file" id="photoInput" accept="image/*" multiple onchange="handlePhotos(event)" />
-        <div class="preview-grid" id="photoPreview"></div>
-      </div>
-      <button type="submit" class="btn-primary">حفظ بيانات الموقع</button>
-    </form>
-  </div>
-</div>
-
-<div class="lightbox" id="lightbox" onclick="this.classList.remove('open')">
-  <img id="lightboxImg" src="" alt="صورة الموقع" />
-</div>
-
-<script>
-  const STORAGE_KEY = 'al_aridah_afforestation_v1';
-  const DEFAULT_COORDS = [17.0436, 43.0819]; // محافظة العارضة
-  let sites = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-  let tempPhotos = [];
-  let map, markersLayer;
-
-  if (sites.length === 0) {
-    sites = [
-      {
-        id: '1',
-        name: 'مدخل محافظة العارضة ودوار بطحان',
-        species: 'تبوبيا صفراء، فيكس نتدا، جهنمية',
-        treeCount: 240,
-        status: 'مكتمل',
-        lat: 17.0436,
-        lng: 43.0819,
-        notes: 'توزيع هندسي منتظم مع شبكة ري بالتنقيط',
-        photos: []
-      },
-      {
-        id: '2',
-        name: 'حدائق ومطل العارضة المدرج',
-        species: 'بونسيانا حمراء، كف مريم، ياسمين هندي',
-        treeCount: 185,
-        status: 'قيد التنفيذ',
-        lat: 17.0512,
-        lng: 43.0924,
-        notes: 'تشجير المصاطب والمنحدرات بأنواع تتحمل البيئة الجبلية',
-        photos: []
-      }
-    ];
-    persist();
-  }
-
-  function persist() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(sites));
-  }
-
-  function switchTab(tab) {
-    document.getElementById('tabList').classList.toggle('active', tab === 'list');
-    document.getElementById('tabMap').classList.toggle('active', tab === 'map');
-    document.getElementById('listView').style.display = tab === 'list' ? 'block' : 'none';
-    document.getElementById('mapView').style.display = tab === 'map' ? 'block' : 'none';
-    if (tab === 'map') {
-      initMap();
-      setTimeout(() => map.invalidateSize(), 150);
-    }
-  }
-
-  function initMap() {
-    if (!map) {
-      map = L.map('map').setView(DEFAULT_COORDS, 13);
-      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        attribution: '© OpenStreetMap'
-      }).addTo(map);
-      markersLayer = L.layerGroup().addTo(map);
-    }
-    markersLayer.clearLayers();
-    sites.forEach(site => {
-      if (site.lat && site.lng) {
-        L.marker([site.lat, site.lng])
-          .addTo(markersLayer)
-          .bindPopup(`<strong>${site.name}</strong><br>الأنواع: ${site.species}<br>العدد: ${site.treeCount} شجرة<br>الحالة: ${site.status}`);
-      }
-    });
-  }
-
-  function renderAll() {
-    const q = document.getElementById('searchInput').value.trim().toLowerCase();
-    const filter = document.getElementById('statusFilter').value;
-
-    document.getElementById('statSites').textContent = sites.length;
-    document.getElementById('statTrees').textContent = sites.reduce((sum, s) => sum + Number(s.treeCount || 0), 0);
-    document.getElementById('statDone').textContent = sites.filter(s => s.status === 'مكتمل').length;
-
-    const filtered = sites.filter(s => {
-      const matchText = s.name.toLowerCase().includes(q) || s.species.toLowerCase().includes(q);
-      const matchStatus = filter === 'all' || s.status === filter;
-      return matchText && matchStatus;
-    });
-
-    const container = document.getElementById('sitesContainer');
-    if (filtered.length === 0) {
-      container.innerHTML = '<div class="empty-state">لا توجد مواقع مطابقة حالياً. اضغطي على <strong>+ إضافة موقع تشجير</strong> للبدء.</div>';
-      return;
-    }
-
-    container.innerHTML = filtered.map(site => {
-      const statusClass = site.status === 'مكتمل' ? 'status-done' : (site.status === 'قيد التنفيذ' ? 'status-progress' : 'status-planned');
-      const photosHtml = (site.photos || []).map(src => `<img src="${src}" onclick="viewImage('${src}')" alt="صورة" />`).join('');
-      return `
-        <article class="site-card">
-          <div class="site-header">
-            <h3 class="site-title">${site.name}</h3>
-            <span class="badge ${statusClass}">${site.status}</span>
-          </div>
-          <div class="site-meta">
-            <div>🌱 <strong>الأنواع:</strong> ${site.species}</div>
-            <div>🌳 <strong>العدد:</strong> ${site.treeCount} شجرة/شتلة</div>
-            ${site.notes ? `<div>📝 <strong>ملاحظات:</strong> ${site.notes}</div>` : ''}
-          </div>
-          ${photosHtml ? `<div class="site-photos">${photosHtml}</div>` : ''}
-          <div class="card-actions">
-            <button class="btn-sm" onclick="editSite('${site.id}')">✏️ تعديل</button>
-            <button class="btn-sm btn-danger" onclick="deleteSite('${site.id}')">🗑️ حذف</button>
-          </div>
-        </article>
-      `;
-    }).join('');
-  }
-
-  function openModal() {
-    document.getElementById('siteForm').reset();
-    document.getElementById('editId').value = '';
-    document.getElementById('modalTitle').textContent = 'إضافة موقع تشجير جديد';
-    tempPhotos = [];
-    renderPreviews();
-    document.getElementById('siteModal').classList.add('open');
-  }
-
-  function closeModal() {
-    document.getElementById('siteModal').classList.remove('open');
-  }
-
-  function editSite(id) {
-    const site = sites.find(s => s.id === id);
-    if (!site) return;
-    document.getElementById('editId').value = site.id;
-    document.getElementById('modalTitle').textContent = 'تعديل بيانات الموقع';
-    document.getElementById('siteName').value = site.name;
-    document.getElementById('species').value = site.species;
-    document.getElementById('treeCount').value = site.treeCount;
-    document.getElementById('status').value = site.status;
-    document.getElementById('lat').value = site.lat || '';
-    document.getElementById('lng').value = site.lng || '';
-    document.getElementById('notes').value = site.notes || '';
-    tempPhotos = [...(site.photos || [])];
-    renderPreviews();
-    document.getElementById('siteModal').classList.add('open');
-  }
-
-  function deleteSite(id) {
-    if (!confirm('هل تريدين حذف هذا الموقع؟')) return;
-    sites = sites.filter(s => s.id !== id);
-    persist();
-    renderAll();
-  }
-
-  function getLocation() {
-    if (!navigator.geolocation) {
-      alert('المتصفح لا يدعم تحديد الموقع التلقائي.');
-      return;
-    }
-    navigator.geolocation.getCurrentPosition(
-      pos => {
-        document.getElementById('lat').value = pos.coords.latitude.toFixed(6);
-        document.getElementById('lng').value = pos.coords.longitude.toFixed(6);
-      },
-      () => alert('تعذر الوصول للموقع. تأكدي من تفعيل خدمات الموقع لمتصفح Safari.')
-    );
-  }
-
-  function handlePhotos(event) {
-    const files = Array.from(event.target.files);
-    files.forEach(file => {
-      const reader = new FileReader();
-      reader.onload = e => {
-        const img = new Image();
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const maxW = 900;
-          const scale = Math.min(1, maxW / img.width);
-          canvas.width = img.width * scale;
-          canvas.height = img.height * scale;
-          canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
-          tempPhotos.push(canvas.toDataURL('image/jpeg', 0.72));
-          renderPreviews();
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
-  function renderPreviews() {
-    document.getElementById('photoPreview').innerHTML = tempPhotos
-      .map(src => `<img src="${src}" alt="معاينة" />`)
-      .join('');
-  }
-
-  function saveSite(event) {
-    event.preventDefault();
-    const id = document.getElementById('editId').value;
-    const data = {
-      id: id || Date.now().toString(),
-      name: document.getElementById('siteName').value.trim(),
-      species: document.getElementById('species').value.trim(),
-      treeCount: Number(document.getElementById('treeCount').value),
-      status: document.getElementById('status').value,
-      lat: parseFloat(document.getElementById('lat').value) || DEFAULT_COORDS[0],
-      lng: parseFloat(document.getElementById('lng').value) || DEFAULT_COORDS[1],
-      notes: document.getElementById('notes').value.trim(),
-      photos: tempPhotos
-    };
-
-    if (id) {
-      sites = sites.map(s => (s.id === id ? data : s));
-    } else {
-      sites.unshift(data);
-    }
-
-    persist();
-    renderAll();
-    closeModal();
-  }
-
-  function viewImage(src) {
-    document.getElementById('lightboxImg').src = src;
-    document.getElementById('lightbox').classList.add('open');
-  }
-
-  function exportData() {
-    const blob = new Blob([JSON.stringify(sites, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `تقرير-تشجير-العارضة-${new Date().toISOString().slice(0,10)}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  function importData(event) {
-    const file = event.target.files[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = e => {
-      try {
-        const imported = JSON.parse(e.target.result);
-        if (Array.isArray(imported)) {
-          sites = imported;
-          persist();
-          renderAll();
-          alert('تم استيراد النسخة الاحتياطية بنجاح.');
-        }
-      } catch {
-        alert('ملف النسخة الاحتياطية غير صالح.');
-      }
-    };
-    reader.readAsText(file);
-  }
-
-  renderAll();
-</script>
-</body>
-</html>
+  <!-- Direct Map Entry / Edit Modal -->
+  <div class="modal" id="entryModal">
+    <div class="modal-
