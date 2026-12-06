@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b2e1d">
-<title>أطلس العارضة الأخضر</title>
+<title>أطلس العارضة الأخضر — شهد الفيفي</title>
 
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -54,7 +54,12 @@ background:rgba(200,157,60,.2);display:grid;
 place-items:center;font-size:1rem;flex-shrink:0
 }
 .brand-title{margin:0;font-size:.88rem;font-weight:800;line-height:1.2}
-.brand-sub{margin:2px 0 0;font-size:.62rem;color:var(--gold-light)}
+.brand-sub{margin:2px 0 0;font-size:.62rem;color:var(--gold-light);font-weight:700}
+.sync-dot{
+display:inline-block;width:7px;height:7px;border-radius:50%;
+background:#4ade80;margin-inline-end:4px;vertical-align:middle
+}
+.sync-dot.offline{background:#f59e0b}
 .top-actions{pointer-events:auto;display:flex;gap:5px}
 .icon-btn{
 background:var(--surface);color:var(--forest-deep);
@@ -65,7 +70,7 @@ white-space:nowrap
 }
 .icon-btn.gold-btn{background:linear-gradient(135deg,var(--gold),#b5892b);color:white}
 
-/* أزرار الخرائط - أسفل العنوان لمنع التداخل */
+/* أزرار الخرائط */
 .layer-switcher{
 position:fixed;top:calc(env(safe-area-inset-top) + 66px);
 right:10px;left:10px;z-index:880;
@@ -200,6 +205,10 @@ justify-content:space-between;align-items:center;gap:8px
 font-size:.95rem;color:var(--forest);font-weight:800;
 margin:15px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border)
 }
+.drawer-credit{
+text-align:center;font-size:.75rem;color:var(--muted);
+margin-top:16px;padding-top:10px;border-top:1px solid var(--border);font-weight:700
+}
 .leaflet-popup-content{font-family:'Tajawal',sans-serif!important;line-height:1.6!important}
 .popup-title{font-weight:800;color:var(--forest-deep);font-size:.95rem}
 .popup-btns{display:flex;gap:5px;margin-top:8px}
@@ -223,7 +232,7 @@ margin:15px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border)
     <div class="brand-badge">🌿</div>
     <div>
       <h1 class="brand-title">أطلس العارضة الأخضر</h1>
-      <p class="brand-sub">خريطة التشجير والتوثيق الميداني</p>
+      <p class="brand-sub"><span class="sync-dot offline" id="syncDot"></span>إعداد وتطوير: شهد الفيفي</p>
     </div>
   </div>
   <div class="top-actions">
@@ -302,6 +311,11 @@ margin:15px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border)
       </div>
 
       <div class="field">
+        <label>اسم المُوثِّق / المشارك</label>
+        <input id="siteAuthor" placeholder="شهد الفيفي" value="شهد الفيفي">
+      </div>
+
+      <div class="field">
         <label>ملاحظات ميدانية</label>
         <textarea id="siteNotes" rows="2" placeholder="الري، التربة، المسافات، أو تفاصيل إضافية"></textarea>
       </div>
@@ -311,7 +325,7 @@ margin:15px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border)
         <input type="file" id="sitePhotosInput" accept="image/*" multiple onchange="handlePhotoUpload(event)">
         <div class="preview-row" id="photoPreviewRow"></div>
       </div>
-      <button type="submit" class="btn-save">حفظ على الخريطة</button>
+      <button type="submit" class="btn-save">حفظ ومزامنة على الخريطة</button>
     </form>
   </div>
 </div>
@@ -328,10 +342,31 @@ margin:15px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border)
     <div id="drawerList"></div>
     <h3 class="section-title">الشوارع</h3>
     <div id="streetDrawerList"></div>
+    <div class="drawer-credit">أطلس العارضة الأخضر — مبادرة وتوثيق: شهد الفيفي</div>
   </div>
 </div>
 
-<script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+import {
+  getFirestore,
+  collection,
+  doc,
+  setDoc,
+  deleteDoc,
+  onSnapshot
+} from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyBc42Lh8w3OYw-GYqZJfu9ys4qHjoiTDeU",
+  authDomain: "al-aridah-atlas.firebaseapp.com",
+  projectId: "al-aridah-atlas",
+  storageBucket: "al-aridah-atlas.firebasestorage.app",
+  messagingSenderId: "129725484416",
+  appId: "1:129725484416:web:37077b3a2f0edc8a368565",
+  measurementId: "G-TFY1W3X8NR"
+};
+
 const ATLAS_STORAGE_KEY='al_aridah_green_atlas_v2';
 const AL_ARIDAH_CENTER=[17.0436,43.0819];
 
@@ -345,6 +380,7 @@ let streetDrawing=false;
 let drawingStatus='';
 let drawingPoints=[];
 let drawingLine=null;
+let db=null;
 
 try{
  const saved=JSON.parse(localStorage.getItem(ATLAS_STORAGE_KEY)||'{}');
@@ -352,11 +388,100 @@ try{
  streets=Array.isArray(saved.streets)?saved.streets:[];
 }catch(e){sites=[];streets=[];}
 
-function saveToStorage(){
+function saveToLocalBackup(){
  try{
   localStorage.setItem(ATLAS_STORAGE_KEY,JSON.stringify({sites,streets}));
+ }catch(e){}
+}
+
+function initCloudSync(){
+ try{
+  const app=initializeApp(firebaseConfig);
+  db=getFirestore(app);
+
+  onSnapshot(collection(db,'sites'),(snapshot)=>{
+   document.getElementById('syncDot').classList.remove('offline');
+   const cloudSites=[];
+   snapshot.forEach(d=>cloudSites.push({id:d.id,...d.data()}));
+   cloudSites.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+   sites=cloudSites;
+   saveToLocalBackup();
+   renderMarkersAndStats();
+   renderDrawerList();
+  },(err)=>{
+   console.error('Firestore sites error:',err);
+   document.getElementById('syncDot').classList.add('offline');
+  });
+
+  onSnapshot(collection(db,'streets'),(snapshot)=>{
+   document.getElementById('syncDot').classList.remove('offline');
+   const cloudStreets=[];
+   snapshot.forEach(d=>{
+    const data=d.data();
+    let parsedPoints=data.points;
+    if(typeof parsedPoints==='string'){
+     try{parsedPoints=JSON.parse(parsedPoints);}catch(e){parsedPoints=[];}
+    }
+    cloudStreets.push({id:d.id,...data,points:parsedPoints});
+   });
+   cloudStreets.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+   streets=cloudStreets;
+   saveToLocalBackup();
+   renderStreets();
+   renderDrawerList();
+  },(err)=>{
+   console.error('Firestore streets error:',err);
+   document.getElementById('syncDot').classList.add('offline');
+  });
  }catch(e){
-  alert('مساحة التخزين ممتلئة. حاول تقليل حجم الصور أو تصدير نسخة احتياطية.');
+  console.error('Firebase init failed:',e);
+  document.getElementById('syncDot').classList.add('offline');
+ }
+}
+
+async function syncSiteToCloud(entry){
+ if(!db)return;
+ try{
+  await setDoc(doc(db,'sites',String(entry.id)),{
+   ...entry,
+   updatedAt:Date.now()
+  });
+ }catch(e){
+  alert('تم الحفظ محلياً، وتعذرت المزامنة السحابية: '+e.message);
+ }
+}
+
+async function deleteSiteFromCloud(id){
+ if(!db)return;
+ try{
+  await deleteDoc(doc(db,'sites',String(id)));
+ }catch(e){
+  console.error(e);
+ }
+}
+
+async function syncStreetToCloud(street){
+ if(!db)return;
+ try{
+  await setDoc(doc(db,'streets',String(street.id)),{
+   id:street.id,
+   name:street.name,
+   status:street.status,
+   author:street.author||'شهد الفيفي',
+   points:JSON.stringify(street.points),
+   updatedAt:Date.now()
+  });
+ }catch(e){
+  alert('تم حفظ الشارع محلياً، وتعذرت المزامنة السحابية: '+e.message);
+ }
+}
+
+async function deleteStreetFromCloud(id){
+ if(!db)return;
+ try{
+  await deleteDoc(doc(db,'streets',String(id)));
+ }catch(e){
+  console.error(e);
  }
 }
 
@@ -364,13 +489,13 @@ function initAtlasMap(){
  map=L.map('map',{center:AL_ARIDAH_CENTER,zoom:13,zoomControl:false});
 
  layers.topo=L.tileLayer('https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',{
-  maxZoom:17,attribution:'© OpenTopoMap'
+  maxZoom:17,attribution:'© OpenTopoMap | شهد الفيفي'
  });
  layers.sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{
-  maxZoom:18,attribution:'© Esri World Imagery'
+  maxZoom:18,attribution:'© Esri | شهد الفيفي'
  });
  layers.street=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{
-  maxZoom:19,attribution:'© OpenStreetMap'
+  maxZoom:19,attribution:'© OpenStreetMap | شهد الفيفي'
  });
 
  layers.topo.addTo(map);
@@ -395,9 +520,10 @@ function initAtlasMap(){
 
  renderMarkersAndStats();
  renderStreets();
+ initCloudSync();
 }
 
-function setMapLayer(type){
+window.setMapLayer=function(type){
  Object.values(layers).forEach(layer=>{
   if(map.hasLayer(layer))map.removeLayer(layer);
  });
@@ -406,7 +532,7 @@ function setMapLayer(type){
  document.getElementById('btnSat').classList.toggle('active',type==='sat');
  document.getElementById('btnStreet').classList.toggle('active',type==='street');
  setTimeout(()=>map.invalidateSize(),100);
-}
+};
 
 /* تسجيل المواقع */
 function renderMarkersAndStats(){
@@ -429,6 +555,7 @@ function renderMarkersAndStats(){
    <div><strong>الأنواع:</strong> ${escapeHTML(site.species||'')}</div>
    <div><strong>العدد:</strong> ${Number(site.trees||0)} شجرة</div>
    <div><strong>الحالة:</strong> ${escapeHTML(site.status||'')}</div>
+   <div><strong>المُوثِّق:</strong> ${escapeHTML(site.author||'شهد الفيفي')}</div>
    ${site.notes?`<div><strong>ملاحظات:</strong> ${escapeHTML(site.notes)}</div>`:''}
    ${site.photos&&site.photos.length?`<div>عدد الصور: ${site.photos.length}</div>`:''}
    <div class="popup-btns">
@@ -451,6 +578,7 @@ function openEntryForCoords(lat,lng,existingSite=null){
   document.getElementById('siteSpecies').value=existingSite.species;
   document.getElementById('siteTrees').value=existingSite.trees;
   document.getElementById('siteStatus').value=existingSite.status;
+  document.getElementById('siteAuthor').value=existingSite.author||'شهد الفيفي';
   document.getElementById('siteNotes').value=existingSite.notes||'';
   draftPhotos=[...(existingSite.photos||[])];
   lat=existingSite.lat;lng=existingSite.lng;
@@ -459,6 +587,7 @@ function openEntryForCoords(lat,lng,existingSite=null){
   document.getElementById('siteId').value='';
   document.getElementById('siteLat').value=lat;
   document.getElementById('siteLng').value=lng;
+  document.getElementById('siteAuthor').value='شهد الفيفي';
   draftPhotos=[];
  }
 
@@ -468,27 +597,28 @@ function openEntryForCoords(lat,lng,existingSite=null){
  document.getElementById('entryModal').classList.add('open');
 }
 
-function closeEntryModal(){
+window.closeEntryModal=function(){
  document.getElementById('entryModal').classList.remove('open');
  if(tempTapMarker){map.removeLayer(tempTapMarker);tempTapMarker=null;}
-}
+};
 
-function editExistingSite(id){
+window.editExistingSite=function(id){
  const target=sites.find(s=>s.id===id);
  if(!target)return;
  closeDrawer();
  openEntryForCoords(target.lat,target.lng,target);
-}
+};
 
-function removeSite(id){
+window.removeSite=async function(id){
  if(!confirm('هل تريد حذف هذا الموقع من الخريطة؟'))return;
  sites=sites.filter(s=>s.id!==id);
- saveToStorage();
+ saveToLocalBackup();
  renderMarkersAndStats();
  renderDrawerList();
-}
+ await deleteSiteFromCloud(id);
+};
 
-function handlePhotoUpload(e){
+window.handlePhotoUpload=function(e){
  const files=Array.from(e.target.files||[]);
  files.forEach(file=>{
   if(!file.type.startsWith('image/'))return;
@@ -497,12 +627,12 @@ function handlePhotoUpload(e){
    const img=new Image();
    img.onload=()=>{
     const canvas=document.createElement('canvas');
-    const maxWidth=800;
+    const maxWidth=650;
     const scale=Math.min(1,maxWidth/img.width);
     canvas.width=img.width*scale;
     canvas.height=img.height*scale;
     canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
-    draftPhotos.push(canvas.toDataURL('image/jpeg',.65));
+    draftPhotos.push(canvas.toDataURL('image/jpeg',.55));
     renderPhotoPreviews();
    };
    img.src=ev.target.result;
@@ -510,14 +640,14 @@ function handlePhotoUpload(e){
   reader.readAsDataURL(file);
  });
  e.target.value='';
-}
+};
 
 function renderPhotoPreviews(){
  document.getElementById('photoPreviewRow').innerHTML=draftPhotos
   .map(src=>`<img src="${src}" alt="صورة الموقع">`).join('');
 }
 
-function saveSiteFromMap(e){
+window.saveSiteFromMap=async function(e){
  e.preventDefault();
  const id=document.getElementById('siteId').value;
  const lat=parseFloat(document.getElementById('siteLat').value);
@@ -529,6 +659,7 @@ function saveSiteFromMap(e){
   species:document.getElementById('siteSpecies').value.trim(),
   trees:Number(document.getElementById('siteTrees').value),
   status:document.getElementById('siteStatus').value,
+  author:document.getElementById('siteAuthor').value.trim()||'شهد الفيفي',
   lat,lng,
   notes:document.getElementById('siteNotes').value.trim(),
   photos:draftPhotos
@@ -537,14 +668,15 @@ function saveSiteFromMap(e){
  if(id)sites=sites.map(s=>s.id===id?entry:s);
  else sites.unshift(entry);
 
- saveToStorage();
+ saveToLocalBackup();
  renderMarkersAndStats();
  closeEntryModal();
  map.panTo([lat,lng]);
-}
+ await syncSiteToCloud(entry);
+};
 
 /* رسم الشوارع */
-function startStreetDrawing(status){
+window.startStreetDrawing=function(status){
  if(streetDrawing)return;
  streetDrawing=true;
  drawingStatus=status;
@@ -557,9 +689,7 @@ function startStreetDrawing(status){
 
  document.getElementById('mapHint').textContent=
   `رسم شارع ${status}: اضغط على الخريطة لتحديد نقاط مسار الشارع، ثم اضغط إنهاء وحفظ`;
-
- alert(`بدأ رسم شارع ${status}. اضغط على الخريطة لتحديد مسار الشارع نقطة بعد نقطة.`);
-}
+};
 
 function addStreetPoint(latlng){
  drawingPoints.push([latlng.lat,latlng.lng]);
@@ -569,16 +699,9 @@ function addStreetPoint(latlng){
   color:drawingStatus==='مزروع'?'#16834c':'#c62828',
   weight:6,opacity:.9,lineCap:'round'
  }).addTo(map);
-
- if(drawingPoints.length===1){
-  L.circleMarker(latlng,{
-   radius:5,color:'#fff',weight:2,
-   fillColor:'#c89d3c',fillOpacity:1
-  }).addTo(streetsLayer);
- }
 }
 
-function finishStreetDrawing(){
+window.finishStreetDrawing=async function(){
  if(!streetDrawing)return;
  if(drawingPoints.length<2){
   alert('حدد نقطتين على الأقل لرسم مسار الشارع.');
@@ -591,23 +714,24 @@ function finishStreetDrawing(){
   return;
  }
 
- streets.unshift({
+ const streetObj={
   id:Date.now().toString(),
   name:name.trim(),
   status:drawingStatus,
+  author:'شهد الفيفي',
   points:drawingPoints.map(p=>[p[0],p[1]])
- });
+ };
 
+ streets.unshift(streetObj);
  cancelStreetDrawing();
- saveToStorage();
+ saveToLocalBackup();
  renderStreets();
  updateStats();
  renderDrawerList();
- document.getElementById('mapHint').textContent='اضغط على أي نقطة في الخريطة لتسجيل موقع تشجير';
- alert('تم حفظ الشارع بنجاح.');
-}
+ await syncStreetToCloud(streetObj);
+};
 
-function cancelStreetDrawing(){
+window.cancelStreetDrawing=function(){
  streetDrawing=false;
  drawingStatus='';
  drawingPoints=[];
@@ -615,7 +739,7 @@ function cancelStreetDrawing(){
  document.getElementById('finishStreetBtn').disabled=true;
  document.getElementById('cancelStreetBtn').disabled=true;
  document.getElementById('mapHint').textContent='اضغط على أي نقطة في الخريطة لتسجيل موقع تشجير';
-}
+};
 
 function renderStreets(){
  streetsLayer.clearLayers();
@@ -630,6 +754,7 @@ function renderStreets(){
   line.bindPopup(`
    <div class="popup-title">🛣️ ${escapeHTML(street.name)}</div>
    <div><strong>حالة الشارع:</strong> ${escapeHTML(street.status)}</div>
+   <div><strong>المُوثِّق:</strong> ${escapeHTML(street.author||'شهد الفيفي')}</div>
    <div class="popup-btns">
     <button class="btn-mini" onclick="zoomToStreet('${street.id}')">📍 عرض</button>
     <button class="btn-mini danger" onclick="removeStreet('${street.id}')">🗑️ حذف</button>
@@ -639,28 +764,29 @@ function renderStreets(){
  updateStats();
 }
 
-function zoomToStreet(id){
+window.zoomToStreet=function(id){
  const s=streets.find(x=>x.id===id);
  if(!s)return;
  closeDrawer();
  const line=L.polyline(s.points);
  map.fitBounds(line.getBounds(),{padding:[35,35]});
-}
+};
 
-function removeStreet(id){
+window.removeStreet=async function(id){
  if(!confirm('هل تريد حذف هذا الشارع؟'))return;
  streets=streets.filter(s=>s.id!==id);
- saveToStorage();
+ saveToLocalBackup();
  renderStreets();
  renderDrawerList();
-}
+ await deleteStreetFromCloud(id);
+};
 
 function updateStats(){
  document.getElementById('countStreets').textContent=streets.length;
 }
 
 /* تحديد الموقع الحالي */
-function addAtMyLocation(){
+window.addAtMyLocation=function(){
  if(!navigator.geolocation){
   alert('المتصفح لا يدعم تحديد الموقع الجغرافي.');
   return;
@@ -670,24 +796,25 @@ function addAtMyLocation(){
   map.setView([lat,lng],16);
   openEntryForCoords(lat,lng);
  },()=>alert('تعذر الوصول إلى موقعك الحالي. تأكد من تفعيل الموقع للمتصفح.'));
-}
+};
 
 /* سجل المواقع والشوارع */
-function openDrawer(){
+window.openDrawer=function(){
  renderDrawerList();
  document.getElementById('sitesDrawer').classList.add('open');
-}
-function closeDrawer(){
+};
+window.closeDrawer=function(){
  document.getElementById('sitesDrawer').classList.remove('open');
-}
+};
 
-function renderDrawerList(){
+window.renderDrawerList=function(){
  const input=document.getElementById('drawerSearch');
  const q=input.value.trim().toLowerCase();
 
  const siteList=sites.filter(s=>
   (s.name||'').toLowerCase().includes(q)||
-  (s.species||'').toLowerCase().includes(q)
+  (s.species||'').toLowerCase().includes(q)||
+  (s.author||'').toLowerCase().includes(q)
  );
  const siteBox=document.getElementById('drawerList');
 
@@ -695,7 +822,7 @@ function renderDrawerList(){
   <div class="site-item">
    <div>
     <h3>${escapeHTML(s.name)}</h3>
-    <p>${escapeHTML(s.species||'')} • ${Number(s.trees||0)} شجرة • ${escapeHTML(s.status||'')}</p>
+    <p>${escapeHTML(s.species||'')} • ${Number(s.trees||0)} شجرة • ${escapeHTML(s.status||'')} • بواسطة ${escapeHTML(s.author||'شهد الفيفي')}</p>
    </div>
    <div class="site-item-btns">
     <button class="btn-mini" onclick="focusOnSite('${s.id}')">📍 عرض</button>
@@ -714,7 +841,7 @@ function renderDrawerList(){
   <div class="site-item">
    <div>
     <h3>🛣️ ${escapeHTML(s.name)}</h3>
-    <p>الحالة: ${escapeHTML(s.status)}</p>
+    <p>الحالة: ${escapeHTML(s.status)} • بواسطة ${escapeHTML(s.author||'شهد الفيفي')}</p>
    </div>
    <div class="site-item-btns">
     <button class="btn-mini" onclick="zoomToStreet('${s.id}')">📍 عرض</button>
@@ -722,9 +849,9 @@ function renderDrawerList(){
    </div>
   </div>
  `).join(''):'<p style="text-align:center;color:#556b5f">لا توجد شوارع مسجلة.</p>';
-}
+};
 
-function focusOnSite(id){
+window.focusOnSite=function(id){
  const s=sites.find(item=>item.id===id);
  if(!s)return;
  closeDrawer();
@@ -734,12 +861,13 @@ function focusOnSite(id){
    layer.openPopup();
   }
  });
-}
+};
 
 /* تصدير واستعادة نسخة الأطلس */
-function saveMapAtlas(){
+window.saveMapAtlas=function(){
  const payload={
   atlasName:'أطلس العارضة الأخضر',
+  createdBy:'شهد الفيفي',
   exportedAt:new Date().toISOString(),
   center:map.getCenter(),
   zoom:map.getZoom(),
@@ -750,47 +878,53 @@ function saveMapAtlas(){
  const url=URL.createObjectURL(blob);
  const a=document.createElement('a');
  a.href=url;
- a.download=`أطلس-العارضة-الأخضر-${new Date().toISOString().slice(0,10)}.json`;
+ a.download=`أطلس-العارضة-الأخضر-شهد-الفيفي-${new Date().toISOString().slice(0,10)}.json`;
  a.click();
  setTimeout(()=>URL.revokeObjectURL(url),1000);
-}
+};
 
-function importMapAtlas(e){
+window.importMapAtlas=function(e){
  const file=e.target.files[0];
  if(!file)return;
 
  const reader=new FileReader();
- reader.onload=ev=>{
+ reader.onload=async ev=>{
   try{
    const parsed=JSON.parse(ev.target.result);
+   let importedSites=[];
+   let importedStreets=[];
 
    if(Array.isArray(parsed)){
-    sites=parsed;
-    streets=[];
+    importedSites=parsed;
    }else if(parsed&&Array.isArray(parsed.sites)){
-    sites=parsed.sites;
-    streets=Array.isArray(parsed.streets)?parsed.streets:[];
+    importedSites=parsed.sites;
+    importedStreets=Array.isArray(parsed.streets)?parsed.streets:[];
    }else{
     alert('ملف الخريطة غير متوافق.');
     return;
    }
 
-   saveToStorage();
+   sites=importedSites;
+   streets=importedStreets;
+   saveToLocalBackup();
    renderMarkersAndStats();
    renderStreets();
    renderDrawerList();
 
+   for(const s of sites){ await syncSiteToCloud(s); }
+   for(const st of streets){ await syncStreetToCloud(st); }
+
    if(parsed.center&&parsed.zoom){
     map.setView([parsed.center.lat,parsed.center.lng],parsed.zoom);
    }
-   alert('تمت استعادة الأطلس بنجاح.');
+   alert('تمت استعادة الأطلس ومزامنته مع السحابة بنجاح.');
   }catch(err){
    alert('تعذر قراءة ملف الخريطة.');
   }
   e.target.value='';
  };
  reader.readAsText(file);
-}
+};
 
 function escapeHTML(value){
  return String(value??'').replace(/[&<>"']/g,char=>({
