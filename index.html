@@ -3,207 +3,411 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="أطلس العارضة الأخضر" />
-  <meta name="theme-color" content="#0b2e1d" />
-  <title>أطلس العارضة الأخضر — التوثيق الجغرافي والتشجير</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <title>أطلس العارضة الأخضر</title>
   <style>
-    :root {
-      --forest-deep: #0b2e1d;
-      --forest: #134e32;
-      --forest-mid: #1c6b45;
-      --gold: #c89d3c;
-      --gold-light: #e5c36c;
-      --gold-soft: #fbf6e8;
-      --surface: rgba(255, 255, 255, 0.96);
-      --surface-muted: #f3f7f5;
-      --text: #102118;
-      --muted: #556b5f;
-      --border: rgba(19, 78, 50, 0.14);
-      --danger: #c62828;
-      --danger-bg: #fff1f1;
-      --shadow: 0 10px 28px rgba(11, 46, 29, 0.16);
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
+    * { box-sizing: border-box; }
     html, body {
       margin: 0;
       padding: 0;
       width: 100%;
       height: 100%;
       overflow: hidden;
-      font-family: 'Tajawal', sans-serif;
-      background: var(--forest-deep);
-      color: var(--text);
+      font-family: Tahoma, Arial, sans-serif;
+      background: #143827;
+      color: #0f2118;
     }
-
-    #map {
+    #atlasCanvas {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
+      display: block;
       z-index: 1;
+      touch-action: none;
     }
-
-    .top-stack {
+    .hud-top {
       position: fixed;
-      top: calc(env(safe-area-inset-top) + 10px);
+      top: 12px;
       right: 12px;
       left: 12px;
-      z-index: 900;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      pointer-events: none;
-    }
-
-    .top-bar {
+      z-index: 10;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
+      pointer-events: none;
     }
-
-    .brand-pill {
+    .pill {
       pointer-events: auto;
-      background: linear-gradient(135deg, rgba(11, 46, 29, 0.95), rgba(19, 78, 50, 0.95));
-      backdrop-filter: blur(12px);
+      background: #092618;
       color: #fff;
-      border: 1px solid rgba(200, 157, 60, 0.55);
-      border-radius: 18px;
-      padding: 7px 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: var(--shadow);
+      border: 1px solid #c89d3c;
+      border-radius: 14px;
+      padding: 8px 12px;
+      font-weight: bold;
+      font-size: 14px;
     }
-
-    .brand-badge {
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      background: rgba(200, 157, 60, 0.2);
-      border: 1px solid rgba(229, 195, 108, 0.45);
-      display: grid;
-      place-items: center;
-      font-size: 1.05rem;
-      flex-shrink: 0;
-    }
-
-    .brand-title {
-      margin: 0;
-      font-size: 0.95rem;
-      font-weight: 800;
-      line-height: 1.15;
-      color: #fff;
-      white-space: nowrap;
-    }
-
-    .brand-sub {
-      margin: 2px 0 0;
-      font-size: 0.68rem;
-      color: var(--gold-light);
-      font-weight: 500;
-      white-space: nowrap;
-    }
-
-    .top-actions {
+    .btn-row {
       pointer-events: auto;
       display: flex;
       gap: 6px;
+      flex-wrap: wrap;
     }
-
-    .icon-btn {
-      background: var(--surface);
-      color: var(--forest-deep);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 8px 11px;
+    button {
       font-family: inherit;
-      font-size: 0.78rem;
-      font-weight: 800;
-      box-shadow: var(--shadow);
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      white-space: nowrap;
-    }
-
-    .icon-btn.gold-btn {
-      background: linear-gradient(135deg, var(--gold), #b5892b);
-      color: #fff;
-      border-color: rgba(255, 255, 255, 0.35);
-    }
-
-    .layer-switcher {
-      pointer-events: auto;
-      align-self: flex-start;
-      background: var(--surface);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      padding: 4px;
-      display: flex;
-      gap: 4px;
-      box-shadow: var(--shadow);
-    }
-
-    .layer-btn {
       border: none;
-      background: transparent;
-      color: var(--muted);
-      font-family: inherit;
-      font-size: 0.76rem;
-      font-weight: 800;
-      padding: 6px 10px;
       border-radius: 11px;
+      padding: 8px 11px;
+      font-weight: bold;
+      font-size: 13px;
       cursor: pointer;
-      white-space: nowrap;
+      background: #ffffff;
+      color: #092618;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
     }
-
-    .layer-btn.active {
-      background: var(--forest);
-      color: #fff;
+    button.active {
+      background: #c89d3c;
+      color: #ffffff;
     }
-
-    .map-hint {
+    .hud-bottom {
       position: fixed;
-      bottom: calc(env(safe-area-inset-bottom) + 84px);
-      left: 50%;
-      transform: translateX(-50%);
-      z-index: 850;
-      background: rgba(11, 46, 29, 0.92);
-      color: #fff;
-      border: 1px solid rgba(200, 157, 60, 0.45);
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.76rem;
-      font-weight: 700;
-      box-shadow: var(--shadow);
-      max-width: 92vw;
-      text-align: center;
-      pointer-events: none;
-    }
-
-    .bottom-dock {
-      position: fixed;
-      bottom: calc(env(safe-area-inset-bottom) + 12px);
+      bottom: 12px;
       right: 12px;
       left: 12px;
-      z-index: 890;
+      z-index: 10;
+      background: rgba(255,255,255,0.96);
+      border-radius: 16px;
+      padding: 10px 12px;
       display: flex;
-      align-items: center;
       justify-content: space-between;
+      align-items: center;
       gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding
+      flex-wrap: wrap;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    }
+    .stats {
+      display: flex;
+      gap: 12px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(0,0,0,0.55);
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .modal.open { display: flex; }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 460px;
+      border-radius: 18px;
+      padding: 16px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 14px;
+    }
+    .list-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="atlasCanvas"></canvas>
+
+  <div class="hud-top">
+    <div class="pill">🌿 أطلس العارضة الأخضر <span id="liveCoords" style="font-size:12px;color:#e8c776;">(17.0436, 43.0819)</span></div>
+    <div class="btn-row">
+      <button id="modePointBtn" class="active" onclick="setMode('point')">🌳 إضافة شجرة</button>
+      <button id="modeStreetBtn" onclick="setMode('street')">🛣️ تحديد شارع</button>
+      <button id="finishStreetBtn" style="display:none;background:#1d6e47;color:#fff;" onclick="finishStreet()">✓ حفظ المسار</button>
+      <button id="cancelStreetBtn" style="display:none;background:#c62828;color:#fff;" onclick="cancelStreet()">إلغاء</button>
+      <button onclick="openListModal()">📋 السجل</button>
+    </div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="stats">
+      <span>🌳 مواقع: <b id="sPoints">0</b></span>
+      <span>🌿 شوارع مزروعة: <b id="sPlanted">0</b></span>
+      <span>🛣️ غير مزروعة: <b id="sUnplanted">0</b></span>
+      <span>🌲 أشجار: <b id="sTrees">0</b></span>
+    </div>
+    <div class="btn-row">
+      <button onclick="zoomAtlas(1.2)">+</button>
+      <button onclick="zoomAtlas(0.8)">-</button>
+      <button onclick="exportJson()">💾 حفظ</button>
+    </div>
+  </div>
+
+  <div class="modal" id="entryModal">
+    <div class="modal-box">
+      <h3 id="modalTitle" style="margin-top:0;">تسجيل جديد</h3>
+      <form onsubmit="saveItem(event)">
+        <input type="hidden" id="itemId" />
+        <input type="hidden" id="itemKind" value="point" />
+        <input type="hidden" id="itemLat" />
+        <input type="hidden" id="itemLng" />
+
+        <div class="field" id="streetCatWrap" style="display:none;">
+          <label>تصنيف الشارع</label>
+          <select id="streetCat">
+            <option value="مزروع">شوارع مزروعة</option>
+            <option value="غير مزروع">شوارع غير مزروعة</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label>الاسم *</label>
+          <input type="text" id="itemName" required placeholder="مثال: شارع مطل العارضة أو دوار بطحان" />
+        </div>
+
+        <div class="field">
+          <label>الأنواع النباتية</label>
+          <input type="text" id="itemSpecies" placeholder="بونسيانا، تبوبيا، فيكس..." />
+        </div>
+
+        <div class="field">
+          <label>عدد الأشجار</label>
+          <input type="number" id="itemTrees" min="0" value="0" />
+        </div>
+
+        <div class="field">
+          <label>ملاحظات</label>
+          <textarea id="itemNotes" rows="2"></textarea>
+        </div>
+
+        <div style="display:flex;gap:8px;justify-content:flex-end;">
+          <button type="button" onclick="closeModal('entryModal')">إغلاق</button>
+          <button type="submit" style="background:#124a2f;color:#fff;">حفظ</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal" id="listModal">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;">سجل الشوارع والمواقع</h3>
+        <button onclick="closeModal('listModal')">✕</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+        <button class="active" id="fAll" onclick="setFilter('all')">الكل</button>
+        <button id="fPlanted" onclick="setFilter('planted')">شوارع مزروعة</button>
+        <button id="fUnplanted" onclick="setFilter('unplanted')">غير مزروعة</button>
+        <button id="fPoints" onclick="setFilter('points')">مواقع شجر</button>
+      </div>
+      <div id="listContainer"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'aridah_atlas_safe_v1';
+    const BASE_LAT = 17.0436;
+    const BASE_LNG = 43.0819;
+    const canvas = document.getElementById('atlasCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    if (items.length === 0) {
+      items = [
+        { id: '1', kind: 'point', name: 'دوار بطحان', species: 'تبوبيا صفراء، فيكس', trees: 150, lat: 17.0436, lng: 43.0819, notes: '' },
+        { id: '2', kind: 'street', streetCat: 'مزروع', name: 'شارع مطل العارضة', species: 'بونسيانا حمراء', trees: 120, coords: [[17.045, 43.083], [17.048, 43.087], [17.051, 43.091]], notes: '' },
+        { id: '3', kind: 'street', streetCat: 'غير مزروع', name: 'شارع الوادي', species: '', trees: 0, coords: [[17.041, 43.077], [17.043, 43.080]], notes: 'بانتظار التشجير' }
+      ];
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    let mode = 'point';
+    let filterType = 'all';
+    let draftCoords = [];
+    let pendingStreetCoords = [];
+    let scale = 1, offX = 0, offY = 0;
+    let dragging = false, startX = 0, startY = 0, downPt = { x: 0, y: 0 };
+
+    function saveLocal() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function resize() {
+      const dpr = window.devicePixelRatio || 1;
+      canvas.width = window.innerWidth * dpr;
+      canvas.height = window.innerHeight * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      render();
+    }
+
+    function toScreen(lat, lng) {
+      const px = 9000 * scale;
+      return {
+        x: window.innerWidth / 2 + offX + (lng - BASE_LNG) * px,
+        y: window.innerHeight / 2 + offY - (lat - BASE_LAT) * px
+      };
+    }
+
+    function toGeo(x, y) {
+      const px = 9000 * scale;
+      return {
+        lng: BASE_LNG + (x - (window.innerWidth / 2 + offX)) / px,
+        lat: BASE_LAT - (y - (window.innerHeight / 2 + offY)) / px
+      };
+    }
+
+    function updateStats() {
+      const pts = items.filter(i => i.kind !== 'street');
+      const pl = items.filter(i => i.kind === 'street' && i.streetCat === 'مزروع');
+      const un = items.filter(i => i.kind === 'street' && i.streetCat !== 'مزروع');
+      const tr = items.reduce((a, b) => a + Number(b.trees || 0), 0);
+      document.getElementById('sPoints').textContent = pts.length;
+      document.getElementById('sPlanted').textContent = pl.length;
+      document.getElementById('sUnplanted').textContent = un.length;
+      document.getElementById('sTrees').textContent = tr;
+    }
+
+    function drawTree(x, y, color, name) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.fillStyle = '#6b4423';
+      ctx.fillRect(-2, -10, 4, 11);
+      ctx.fillStyle = color;
+      ctx.strokeStyle = '#fff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, -17, 10, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.font = 'bold 11px Tahoma, Arial, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = '#092618';
+      ctx.fillText(name || '', 0, 15);
+      ctx.restore();
+    }
+
+    function render() {
+      updateStats();
+      const w = window.innerWidth, h = window.innerHeight;
+      ctx.fillStyle = '#e5ede7';
+      ctx.fillRect(0, 0, w, h);
+
+      const step = 60 * scale;
+      ctx.strokeStyle = 'rgba(18, 74, 47, 0.12)';
+      ctx.lineWidth = 1;
+      for (let x = ((offX % step) + step) % step; x < w; x += step) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+      }
+      for (let y = ((offY % step) + step) % step; y < h; y += step) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+      }
+
+      items.forEach(it => {
+        if (it.kind === 'street' && Array.isArray(it.coords) && it.coords.length > 1) {
+          const isPlanted = it.streetCat === 'مزروع';
+          ctx.save();
+          ctx.beginPath();
+          it.coords.forEach((c, idx) => {
+            const p = toScreen(c[0], c[1]);
+            if (idx === 0) ctx.moveTo(p.x, p.y);
+            else ctx.lineTo(p.x, p.y);
+          });
+          ctx.strokeStyle = isPlanted ? '#1d6e47' : '#64748b';
+          ctx.lineWidth = 6;
+          if (!isPlanted) ctx.setLineDash([9, 7]);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          const start = toScreen(it.coords[0][0], it.coords[0][1]);
+          ctx.font = 'bold 12px Tahoma, Arial, sans-serif';
+          ctx.fillStyle = isPlanted ? '#124a2f' : '#334155';
+          ctx.fillText(it.name, start.x + 6, start.y - 8);
+          ctx.restore();
+        } else if (typeof it.lat === 'number' && typeof it.lng === 'number') {
+          const p = toScreen(it.lat, it.lng);
+          drawTree(p.x, p.y, '#124a2f', it.name);
+        }
+      });
+
+      if (draftCoords.length > 0) {
+        ctx.save();
+        ctx.beginPath();
+        draftCoords.forEach((c, idx) => {
+          const p = toScreen(c[0], c[1]);
+          if (idx === 0) ctx.moveTo(p.x, p.y);
+          else ctx.lineTo(p.x, p.y);
+        });
+        ctx.strokeStyle = '#c89d3c';
+        ctx.lineWidth = 5;
+        ctx.stroke();
+        draftCoords.forEach(c => {
+          const p = toScreen(c[0], c[1]);
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+          ctx.fillStyle = '#c89d3c';
+          ctx.fill();
+        });
+        ctx.restore();
+      }
+    }
+
+    function zoomAtlas(f) {
+      scale = Math.min(3.5, Math.max(0.5, scale * f));
+      render();
+    }
+
+    function setMode(m) {
+      mode = m;
+      document.getElementById('modePointBtn').classList.toggle('active', m === 'point');
+      document.getElementById('modeStreetBtn').classList.toggle('active', m === 'street');
+      const isStreet = m === 'street';
+      document.getElementById('finishStreetBtn').style.display = isStreet ? 'inline-block' : 'none';
+      document.getElementById('cancelStreetBtn').style.display = isStreet ? 'inline-block' : 'none';
+      draftCoords = [];
+      render();
+    }
+
+    function cancelStreet() {
+      draftCoords = [];
+      setMode('point');
+    }
+
+    function finishStreet() {
+      if (draftCoords.length < 2) {
+        alert('اضغطي على نقطتين على الأقل للشارع.');
+        return;
+      }
+      pendingStreetCoords = draftCoords.map(c => [...c]);
+      draftCoords = [];
+      setMode('point');
+      openEntryModal('street', null, { coords: pendingStreetCoords });
+    }
+
+    canvas.addEventListener('pointerdown', e => {
+      dragging = true;
+      startX = e.clientX - offX;
+      startY = e.clientY - offY;
+      downPt = { x: e.clientX, y: e.clientY };
+    });
+
+    canvas.addEventListener('pointermove', e => {
+      const g = toGeo(e.clientX, e.clientY);
+      document.getElementBy
