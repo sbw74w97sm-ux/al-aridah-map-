@@ -11,7 +11,6 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
       --forest-deep: #092618;
@@ -29,7 +28,7 @@
       --border: rgba(18, 74, 47, 0.14);
       --danger: #c62828;
       --danger-bg: #fff1f1;
-      --shadow: 0 10px 26px rgba(9, 38, 24, 0.18);
+      --shadow: 0 10px 26px rgba(9, 38, 24, 0.2);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -41,19 +40,19 @@
       height: 100%;
       overflow: hidden;
       font-family: 'Tajawal', sans-serif;
-      background: #dce7e1;
+      background: #143827;
       color: var(--text);
     }
 
-    #map {
+    #atlasCanvas {
       position: fixed;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      left: 0;
-      width: 100vw;
-      height: 100vh;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
       z-index: 1;
+      touch-action: none;
+      cursor: crosshair;
     }
 
     .top-stack {
@@ -61,7 +60,7 @@
       top: calc(env(safe-area-inset-top) + 10px);
       right: 10px;
       left: 10px;
-      z-index: 900;
+      z-index: 20;
       display: flex;
       flex-direction: column;
       gap: 7px;
@@ -195,10 +194,34 @@
       color: #fff;
     }
 
+    .zoom-box {
+      position: fixed;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .zoom-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--forest-deep);
+      font-size: 1.1rem;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      cursor: pointer;
+    }
+
     .draw-banner {
       display: none;
       pointer-events: auto;
-      background: rgba(9, 38, 24, 0.95);
+      background: rgba(9, 38, 24, 0.96);
       color: #fff;
       border: 1px solid var(--gold-light);
       border-radius: 15px;
@@ -247,7 +270,7 @@
       bottom: calc(env(safe-area-inset-bottom) + 84px);
       left: 50%;
       transform: translateX(-50%);
-      z-index: 850;
+      z-index: 15;
       background: rgba(9, 38, 24, 0.92);
       color: #fff;
       border: 1px solid rgba(200, 157, 60, 0.45);
@@ -266,7 +289,7 @@
       bottom: calc(env(safe-area-inset-bottom) + 10px);
       right: 10px;
       left: 10px;
-      z-index: 890;
+      z-index: 20;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -339,25 +362,18 @@
       white-space: nowrap;
     }
 
-    .tree-marker-wrap {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      filter: drop-shadow(0 5px 8px rgba(9, 38, 24, 0.35));
-    }
-
     .drawer, .modal {
       display: none;
       position: fixed;
       inset: 0;
       background: rgba(7, 20, 14, 0.6);
       backdrop-filter: blur(3px);
-      z-index: 1500;
+      z-index: 40;
       align-items: flex-end;
       justify-content: center;
     }
 
-    .modal { z-index: 2000; }
+    .modal { z-index: 50; }
     .drawer.open, .modal.open { display: flex; }
 
     .drawer-box, .modal-card {
@@ -519,13 +535,11 @@
       color: var(--muted);
     }
 
-    .site-item-btns, .popup-btns {
+    .site-item-btns {
       display: flex;
       gap: 5px;
       flex-shrink: 0;
     }
-
-    .popup-btns { margin-top: 8px; }
 
     .btn-mini {
       padding: 6px 9px;
@@ -558,25 +572,17 @@
       border-radius: 10px;
       border: 1px solid var(--border);
     }
-
-    .leaflet-popup-content {
-      font-family: 'Tajawal', sans-serif !important;
-      margin: 10px 12px !important;
-      line-height: 1.55 !important;
-      min-width: 200px;
-    }
-
-    .popup-title {
-      font-weight: 800;
-      font-size: 0.95rem;
-      color: #092618;
-      margin-bottom: 4px;
-    }
   </style>
 </head>
 <body>
 
-  <div id="map"></div>
+  <canvas id="atlasCanvas"></canvas>
+
+  <div class="zoom-box" aria-label="تكبير وتصغير الخريطة">
+    <button class="zoom-btn" onclick="changeZoom(1.2)">+</button>
+    <button class="zoom-btn" onclick="changeZoom(0.83)">−</button>
+    <button class="zoom-btn" onclick="resetView()">⌖</button>
+  </div>
 
   <div class="top-stack">
     <header class="top-bar">
@@ -588,7 +594,7 @@
         </div>
         <div>
           <h1 class="brand-title">أطلس العارضة الأخضر</h1>
-          <p class="brand-sub" id="syncStatus">خريطة التشجير والشوارع الميدانية</p>
+          <p class="brand-sub" id="coordLiveLabel">العارضة • 17.0436°N , 43.0819°E</p>
         </div>
       </div>
       <div class="top-actions">
@@ -620,7 +626,7 @@
     </div>
   </div>
 
-  <div class="map-hint" id="mapHint">اضغطي على أي نقطة في الخريطة لإضافة شجرة أو بدّلي إلى «تحديد شارع»</div>
+  <div class="map-hint" id="mapHint">اضغطي على أي مكان في الخريطة للكتابة وتسجيل شجرة أو بدّلي إلى «تحديد شارع»</div>
 
   <div class="bottom-dock">
     <div class="dock-stats">
@@ -669,4 +675,133 @@
         <input type="hidden" id="entryLng" />
 
         <div class="field" id="streetCategoryField" style="display:none;">
-          <label>تصنيف الشارع *</label
+          <label>تصنيف الشارع *</label>
+          <select id="streetCategory" onchange="toggleStreetPlantingInputs()">
+            <option value="مزروع">شوارع مزروعة</option>
+            <option value="غير مزروع">شوارع غير مزروعة</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label id="nameLabel">اسم الموقع أو الشارع *</label>
+          <input type="text" id="entryName" required placeholder="مثال: شارع مطل العارضة / دوار بطحان" />
+        </div>
+
+        <div id="plantingDetailsGroup">
+          <div class="field">
+            <label>الأنواع النباتية</label>
+            <input type="text" id="entrySpecies" placeholder="مثال: بونسيانا حمراء، تبوبيا صفراء، فيكس نتدا" />
+          </div>
+
+          <div class="two-cols">
+            <div class="field">
+              <label>عدد الأشجار</label>
+              <input type="number" id="entryTrees" min="0" placeholder="120" />
+            </div>
+            <div class="field">
+              <label>الحالة</label>
+              <select id="entryStatus">
+                <option value="مكتمل">مكتمل</option>
+                <option value="قيد التنفيذ">قيد التنفيذ</option>
+                <option value="مخطط">مخطط</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>ملاحظات ميدانية</label>
+          <textarea id="entryNotes" rows="2" placeholder="الري، التربة، حالة الشارع، أو أولوية التشجير..."></textarea>
+        </div>
+
+        <div class="field">
+          <label>صور ميدانية (اختياري)</label>
+          <input type="file" id="entryPhotosInput" accept="image/*" multiple onchange="handlePhotoUpload(event)" />
+          <div class="preview-row" id="photoPreviewRow"></div>
+        </div>
+
+        <button type="submit" class="btn-save">حفظ في الأطلس</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="drawer" id="sitesDrawer" onclick="if(event.target === this) closeDrawer()">
+    <div class="drawer-box">
+      <div class="drawer-head">
+        <h2>سجل الشوارع والمواقع — أطلس العارضة</h2>
+        <button class="close-btn" onclick="closeDrawer()">✕</button>
+      </div>
+
+      <div class="filter-tabs">
+        <button class="filter-tab active" id="tabAll" onclick="setDrawerFilter('all')">الكل</button>
+        <button class="filter-tab" id="tabPlanted" onclick="setDrawerFilter('planted')">🌿 شوارع مزروعة</button>
+        <button class="filter-tab" id="tabUnplanted" onclick="setDrawerFilter('unplanted')">🛣️ غير مزروعة</button>
+        <button class="filter-tab" id="tabPoints" onclick="setDrawerFilter('points')">🌳 مواقع شجر</button>
+      </div>
+
+      <input type="search" class="search-box" id="drawerSearch" placeholder="ابحث باسم الشارع أو الموقع أو نوع الشجر..." oninput="renderDrawerList()" />
+      <div id="drawerList"></div>
+    </div>
+  </div>
+
+  <script>
+    const ATLAS_STORAGE_KEY = 'al_aridah_green_atlas_v5';
+    const BASE_LAT = 17.0436;
+    const BASE_LNG = 43.0819;
+
+    const canvas = document.getElementById('atlasCanvas');
+    const ctx = canvas.getContext('2d');
+
+    let entries = JSON.parse(localStorage.getItem(ATLAS_STORAGE_KEY) || '[]');
+    let draftPhotos = [];
+    let draftStreetCoords = [];
+    let interactionMode = 'point';
+    let mapLayerType = 'topo';
+    let currentDrawerFilter = 'all';
+
+    let viewScale = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let pointerDownPos = { x: 0, y: 0 };
+
+    if (entries.length === 0) {
+      entries = [
+        {
+          id: 'p-101',
+          type: 'point',
+          name: 'دوار بطحان — العارضة',
+          species: 'تبوبيا صفراء، فيكس نتدا، جهنمية',
+          trees: 240,
+          status: 'مكتمل',
+          lat: 17.0436,
+          lng: 43.0819,
+          notes: 'تنسيق أشجار وزهور بمحاذاة الدوار',
+          photos: []
+        },
+        {
+          id: 's-201',
+          type: 'street',
+          streetCategory: 'مزروع',
+          name: 'شارع مطل العارضة الرئيسي',
+          species: 'بونسيانا حمراء، كف مريم، ياسمين هندي',
+          trees: 185,
+          status: 'مكتمل',
+          coords: [
+            [17.0465, 43.0845],
+            [17.0495, 43.0885],
+            [17.0525, 43.0935]
+          ],
+          notes: 'مسار مشجر على جانبي الطريق',
+          photos: []
+        },
+        {
+          id: 's-202',
+          type: 'street',
+          streetCategory: 'غير مزروع',
+          name: 'شارع الوادي الشرقي',
+          species: '',
+          trees: 0,
+          status: 'مخطط
