@@ -7,28 +7,27 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="أطلس العارضة الأخضر" />
   <meta name="theme-color" content="#0b2e1d" />
-  <title>أطلس العارضة الأخضر</title>
+  <title>أطلس العارضة الأخضر — التوثيق الجغرافي والتشجير</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --forest-deep: #092618;
-      --forest: #124a2f;
-      --forest-mid: #1d6e47;
+      --forest-deep: #0b2e1d;
+      --forest: #134e32;
+      --forest-mid: #1c6b45;
       --gold: #c89d3c;
-      --gold-light: #e8c776;
+      --gold-light: #e5c36c;
       --gold-soft: #fbf6e8;
-      --unplanted: #64748b;
-      --unplanted-soft: #f1f5f9;
       --surface: rgba(255, 255, 255, 0.96);
-      --surface-muted: #f2f6f4;
-      --text: #0f2118;
-      --muted: #52685d;
-      --border: rgba(18, 74, 47, 0.14);
+      --surface-muted: #f3f7f5;
+      --text: #102118;
+      --muted: #556b5f;
+      --border: rgba(19, 78, 50, 0.14);
       --danger: #c62828;
       --danger-bg: #fff1f1;
-      --shadow: 0 10px 26px rgba(9, 38, 24, 0.2);
+      --shadow: 0 10px 28px rgba(11, 46, 29, 0.16);
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -40,30 +39,27 @@
       height: 100%;
       overflow: hidden;
       font-family: 'Tajawal', sans-serif;
-      background: #143827;
+      background: var(--forest-deep);
       color: var(--text);
     }
 
-    #atlasCanvas {
+    #map {
       position: fixed;
       inset: 0;
       width: 100%;
       height: 100%;
-      display: block;
       z-index: 1;
-      touch-action: none;
-      cursor: crosshair;
     }
 
     .top-stack {
       position: fixed;
       top: calc(env(safe-area-inset-top) + 10px);
-      right: 10px;
-      left: 10px;
-      z-index: 20;
+      right: 12px;
+      left: 12px;
+      z-index: 900;
       display: flex;
       flex-direction: column;
-      gap: 7px;
+      gap: 8px;
       pointer-events: none;
     }
 
@@ -71,18 +67,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 6px;
+      gap: 8px;
       flex-wrap: wrap;
     }
 
     .brand-pill {
       pointer-events: auto;
-      background: linear-gradient(135deg, rgba(9, 38, 24, 0.96), rgba(18, 74, 47, 0.96));
+      background: linear-gradient(135deg, rgba(11, 46, 29, 0.95), rgba(19, 78, 50, 0.95));
       backdrop-filter: blur(12px);
       color: #fff;
-      border: 1px solid rgba(200, 157, 60, 0.6);
-      border-radius: 16px;
-      padding: 6px 11px;
+      border: 1px solid rgba(200, 157, 60, 0.55);
+      border-radius: 18px;
+      padding: 7px 12px;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -90,19 +86,20 @@
     }
 
     .brand-badge {
-      width: 30px;
-      height: 30px;
+      width: 32px;
+      height: 32px;
       border-radius: 10px;
       background: rgba(200, 157, 60, 0.2);
-      border: 1px solid rgba(232, 199, 118, 0.5);
+      border: 1px solid rgba(229, 195, 108, 0.45);
       display: grid;
       place-items: center;
+      font-size: 1.05rem;
       flex-shrink: 0;
     }
 
     .brand-title {
       margin: 0;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
       font-weight: 800;
       line-height: 1.15;
       color: #fff;
@@ -110,8 +107,8 @@
     }
 
     .brand-sub {
-      margin: 1px 0 0;
-      font-size: 0.65rem;
+      margin: 2px 0 0;
+      font-size: 0.68rem;
       color: var(--gold-light);
       font-weight: 500;
       white-space: nowrap;
@@ -120,17 +117,17 @@
     .top-actions {
       pointer-events: auto;
       display: flex;
-      gap: 5px;
+      gap: 6px;
     }
 
     .icon-btn {
       background: var(--surface);
       color: var(--forest-deep);
       border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 7px 10px;
+      border-radius: 14px;
+      padding: 8px 11px;
       font-family: inherit;
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       font-weight: 800;
       box-shadow: var(--shadow);
       cursor: pointer;
@@ -141,40 +138,33 @@
     }
 
     .icon-btn.gold-btn {
-      background: linear-gradient(135deg, var(--gold), #b48828);
+      background: linear-gradient(135deg, var(--gold), #b5892b);
       color: #fff;
       border-color: rgba(255, 255, 255, 0.35);
     }
 
-    .controls-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .layer-switcher, .mode-switcher {
+    .layer-switcher {
       pointer-events: auto;
+      align-self: flex-start;
       background: var(--surface);
       backdrop-filter: blur(10px);
       border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 3px;
+      border-radius: 15px;
+      padding: 4px;
       display: flex;
-      gap: 3px;
+      gap: 4px;
       box-shadow: var(--shadow);
     }
 
-    .layer-btn, .mode-btn {
+    .layer-btn {
       border: none;
       background: transparent;
       color: var(--muted);
       font-family: inherit;
-      font-size: 0.72rem;
+      font-size: 0.76rem;
       font-weight: 800;
-      padding: 5px 8px;
-      border-radius: 10px;
+      padding: 6px 10px;
+      border-radius: 11px;
       cursor: pointer;
       white-space: nowrap;
     }
@@ -184,99 +174,18 @@
       color: #fff;
     }
 
-    .mode-btn.active {
-      background: linear-gradient(135deg, var(--forest-deep), var(--forest-mid));
-      color: #fff;
-    }
-
-    .mode-btn.street-mode.active {
-      background: linear-gradient(135deg, #9a6b12, var(--gold));
-      color: #fff;
-    }
-
-    .zoom-box {
-      position: fixed;
-      left: 12px;
-      top: 50%;
-      transform: translateY(-50%);
-      z-index: 20;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .zoom-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--forest-deep);
-      font-size: 1.1rem;
-      font-weight: 800;
-      box-shadow: var(--shadow);
-      cursor: pointer;
-    }
-
-    .draw-banner {
-      display: none;
-      pointer-events: auto;
-      background: rgba(9, 38, 24, 0.96);
-      color: #fff;
-      border: 1px solid var(--gold-light);
-      border-radius: 15px;
-      padding: 8px 12px;
-      box-shadow: var(--shadow);
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .draw-banner.active { display: flex; }
-
-    .draw-banner span {
-      font-size: 0.76rem;
-      font-weight: 700;
-    }
-
-    .draw-actions { display: flex; gap: 6px; }
-
-    .btn-finish-draw {
-      background: var(--gold);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 5px 10px;
-      font-family: inherit;
-      font-size: 0.74rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .btn-cancel-draw {
-      background: rgba(255, 255, 255, 0.16);
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      padding: 5px 9px;
-      font-family: inherit;
-      font-size: 0.74rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
     .map-hint {
       position: fixed;
       bottom: calc(env(safe-area-inset-bottom) + 84px);
       left: 50%;
       transform: translateX(-50%);
-      z-index: 15;
-      background: rgba(9, 38, 24, 0.92);
+      z-index: 850;
+      background: rgba(11, 46, 29, 0.92);
       color: #fff;
       border: 1px solid rgba(200, 157, 60, 0.45);
       border-radius: 999px;
-      padding: 6px 14px;
-      font-size: 0.73rem;
+      padding: 7px 14px;
+      font-size: 0.76rem;
       font-weight: 700;
       box-shadow: var(--shadow);
       max-width: 92vw;
@@ -286,486 +195,15 @@
 
     .bottom-dock {
       position: fixed;
-      bottom: calc(env(safe-area-inset-bottom) + 10px);
-      right: 10px;
-      left: 10px;
-      z-index: 20;
+      bottom: calc(env(safe-area-inset-bottom) + 12px);
+      right: 12px;
+      left: 12px;
+      z-index: 890;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 6px;
+      gap: 8px;
       background: var(--surface);
-      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 7px 10px;
-      box-shadow: var(--shadow);
-    }
-
-    .dock-stats {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      overflow-x: auto;
-    }
-
-    .dock-stat { text-align: center; flex-shrink: 0; }
-
-    .dock-stat strong {
-      display: block;
-      font-size: 0.92rem;
-      font-weight: 800;
-      color: var(--forest-deep);
-      line-height: 1.1;
-    }
-
-    .dock-stat.planted strong { color: var(--forest-mid); }
-    .dock-stat.unplanted strong { color: var(--unplanted); }
-
-    .dock-stat span {
-      font-size: 0.64rem;
-      color: var(--muted);
-    }
-
-    .dock-divider {
-      width: 1px;
-      height: 22px;
-      background: var(--border);
-      flex-shrink: 0;
-    }
-
-    .dock-actions { display: flex; gap: 5px; flex-shrink: 0; }
-
-    .btn-sites {
-      background: var(--surface-muted);
-      color: var(--forest-deep);
-      border: 1px solid var(--border);
-      border-radius: 13px;
-      padding: 8px 10px;
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .btn-gps-float {
-      background: linear-gradient(135deg, var(--forest-deep), var(--forest-mid));
-      color: #fff;
-      border: 1px solid rgba(200, 157, 60, 0.5);
-      border-radius: 13px;
-      padding: 8px 11px;
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 800;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-
-    .drawer, .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(7, 20, 14, 0.6);
-      backdrop-filter: blur(3px);
-      z-index: 40;
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .modal { z-index: 50; }
-    .drawer.open, .modal.open { display: flex; }
-
-    .drawer-box, .modal-card {
-      background: var(--surface);
-      width: 100%;
-      max-width: 640px;
-      max-height: 86vh;
-      overflow-y: auto;
-      border-radius: 26px 26px 0 0;
-      padding: 18px 16px calc(env(safe-area-inset-bottom) + 22px);
-      box-shadow: var(--shadow);
-    }
-
-    .modal-card { border-top: 3px solid var(--gold); }
-
-    .drawer-head, .modal-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 12px;
-      padding-bottom: 8px;
-      border-bottom: 1px solid var(--border);
-    }
-
-    .drawer-head h2, .modal-top h2 {
-      margin: 0;
-      font-size: 1.05rem;
-      font-weight: 800;
-      color: var(--forest-deep);
-    }
-
-    .close-btn {
-      width: 32px;
-      height: 32px;
-      border-radius: 50%;
-      border: 1px solid var(--border);
-      background: var(--surface-muted);
-      font-size: 1rem;
-      cursor: pointer;
-    }
-
-    .filter-tabs {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 6px;
-      margin-bottom: 10px;
-    }
-
-    .filter-tab {
-      border: 1px solid var(--border);
-      background: var(--surface-muted);
-      color: var(--muted);
-      border-radius: 12px;
-      padding: 7px 6px;
-      font-family: inherit;
-      font-size: 0.73rem;
-      font-weight: 800;
-      cursor: pointer;
-      text-align: center;
-    }
-
-    .filter-tab.active {
-      background: var(--forest-deep);
-      color: #fff;
-      border-color: var(--forest-deep);
-    }
-
-    .coord-pill {
-      background: var(--gold-soft);
-      border: 1px solid rgba(200, 157, 60, 0.45);
-      color: #6f4e08;
-      border-radius: 12px;
-      padding: 8px 12px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .search-box, .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 10px 12px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      background: var(--surface-muted);
-      font-family: inherit;
-      font-size: 0.9rem;
-      color: var(--text);
-    }
-
-    .search-box { margin-bottom: 10px; }
-    .field { margin-bottom: 11px; }
-    .field label {
-      display: block;
-      font-size: 0.82rem;
-      font-weight: 700;
-      margin-bottom: 5px;
-      color: var(--forest-deep);
-    }
-
-    .two-cols {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .btn-save {
-      width: 100%;
-      padding: 13px;
-      border: none;
-      border-radius: 15px;
-      background: linear-gradient(135deg, var(--forest-deep), var(--forest-mid));
-      color: #fff;
-      font-family: inherit;
-      font-size: 0.96rem;
-      font-weight: 800;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      margin-top: 6px;
-    }
-
-    .site-item {
-      border: 1px solid var(--border);
-      background: #fff;
-      border-radius: 16px;
-      padding: 12px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .badge-chip {
-      display: inline-block;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 800;
-      margin-inline-start: 6px;
-    }
-
-    .badge-planted { background: #e6f4ec; color: #124a2f; }
-    .badge-unplanted { background: var(--unplanted-soft); color: #334155; }
-
-    .site-item h3 {
-      margin: 0;
-      font-size: 0.94rem;
-      font-weight: 800;
-      color: var(--forest-deep);
-    }
-
-    .site-item p {
-      margin: 4px 0 0;
-      font-size: 0.77rem;
-      color: var(--muted);
-    }
-
-    .site-item-btns {
-      display: flex;
-      gap: 5px;
-      flex-shrink: 0;
-    }
-
-    .btn-mini {
-      padding: 6px 9px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-muted);
-      font-family: inherit;
-      font-size: 0.75rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
-
-    .btn-mini.danger {
-      color: var(--danger);
-      background: var(--danger-bg);
-      border-color: #f3c6c6;
-    }
-
-    .preview-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: 6px;
-    }
-
-    .preview-row img {
-      width: 64px;
-      height: 64px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-    }
-  </style>
-</head>
-<body>
-
-  <canvas id="atlasCanvas"></canvas>
-
-  <div class="zoom-box" aria-label="تكبير وتصغير الخريطة">
-    <button class="zoom-btn" onclick="changeZoom(1.2)">+</button>
-    <button class="zoom-btn" onclick="changeZoom(0.83)">−</button>
-    <button class="zoom-btn" onclick="resetView()">⌖</button>
-  </div>
-
-  <div class="top-stack">
-    <header class="top-bar">
-      <div class="brand-pill">
-        <div class="brand-badge">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
-            <path d="M12 3C7.8 3 5 6.4 5 9.8C5 13.1 7.8 15 11 15.3V21H13V15.3C16.2 15 19 13.1 19 9.8C19 6.4 16.2 3 12 3Z" fill="#e8c776"/>
-          </svg>
-        </div>
-        <div>
-          <h1 class="brand-title">أطلس العارضة الأخضر</h1>
-          <p class="brand-sub" id="coordLiveLabel">العارضة • 17.0436°N , 43.0819°E</p>
-        </div>
-      </div>
-      <div class="top-actions">
-        <button class="icon-btn gold-btn" onclick="saveMapAtlas()">💾 حفظ الخريطة</button>
-        <button class="icon-btn" onclick="document.getElementById('importAtlasInput').click()">📂 استعادة</button>
-        <input type="file" id="importAtlasInput" accept=".json" hidden onchange="importMapAtlas(event)" />
-      </div>
-    </header>
-
-    <div class="controls-row">
-      <div class="layer-switcher" role="group" aria-label="نوع الخريطة">
-        <button class="layer-btn active" id="btnTopo" onclick="setMapLayer('topo')">⛰️ تضاريس</button>
-        <button class="layer-btn" id="btnSat" onclick="setMapLayer('sat')">🛰️ أقمار صناعية</button>
-        <button class="layer-btn" id="btnStreet" onclick="setMapLayer('street')">🗺️ شوارع</button>
-      </div>
-
-      <div class="mode-switcher" role="group" aria-label="وضع الإضافة">
-        <button class="mode-btn active" id="btnModePoint" onclick="setInteractionMode('point')">🌳 موقع شجرة</button>
-        <button class="mode-btn street-mode" id="btnModeStreet" onclick="setInteractionMode('street')">🛣️ تحديد شارع</button>
-      </div>
-    </div>
-
-    <div class="draw-banner" id="drawBanner">
-      <span id="drawStatusText">اضغطي على نقاط الشارع على الخريطة لتحديد مساره (0 نقاط)</span>
-      <div class="draw-actions">
-        <button class="btn-finish-draw" onclick="finishStreetDrawing()">✓ حفظ الشارع</button>
-        <button class="btn-cancel-draw" onclick="cancelStreetDrawing()">إلغاء</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="map-hint" id="mapHint">اضغطي على أي مكان في الخريطة للكتابة وتسجيل شجرة أو بدّلي إلى «تحديد شارع»</div>
-
-  <div class="bottom-dock">
-    <div class="dock-stats">
-      <div class="dock-stat">
-        <strong id="countSites">0</strong>
-        <span>مواقع</span>
-      </div>
-      <div class="dock-divider"></div>
-      <div class="dock-stat planted">
-        <strong id="countPlantedStreets">0</strong>
-        <span>شوارع مزروعة</span>
-      </div>
-      <div class="dock-divider"></div>
-      <div class="dock-stat unplanted">
-        <strong id="countUnplantedStreets">0</strong>
-        <span>غير مزروعة</span>
-      </div>
-      <div class="dock-divider"></div>
-      <div class="dock-stat">
-        <strong id="countTrees">0</strong>
-        <span>شجرة</span>
-      </div>
-    </div>
-    <div class="dock-actions">
-      <button class="btn-sites" onclick="openDrawer('all')">📋 الشوارع</button>
-      <button class="btn-gps-float" onclick="addAtMyLocation()">📍 موقعي</button>
-    </div>
-  </div>
-
-  <div class="modal" id="entryModal">
-    <div class="modal-card">
-      <div class="modal-top">
-        <h2 id="entryTitle">تسجيل على الخريطة</h2>
-        <button class="close-btn" onclick="closeEntryModal()">✕</button>
-      </div>
-
-      <div class="coord-pill">
-        <span id="coordDisplay">الإحداثيات: 17.043600 , 43.081900</span>
-        <span id="entryKindBadge">🌳 موقع شجري</span>
-      </div>
-
-      <form id="entryForm" onsubmit="saveEntryFromMap(event)">
-        <input type="hidden" id="entryId" />
-        <input type="hidden" id="entryType" value="point" />
-        <input type="hidden" id="entryLat" />
-        <input type="hidden" id="entryLng" />
-
-        <div class="field" id="streetCategoryField" style="display:none;">
-          <label>تصنيف الشارع *</label>
-          <select id="streetCategory" onchange="toggleStreetPlantingInputs()">
-            <option value="مزروع">شوارع مزروعة</option>
-            <option value="غير مزروع">شوارع غير مزروعة</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label id="nameLabel">اسم الموقع أو الشارع *</label>
-          <input type="text" id="entryName" required placeholder="مثال: شارع مطل العارضة / دوار بطحان" />
-        </div>
-
-        <div id="plantingDetailsGroup">
-          <div class="field">
-            <label>الأنواع النباتية</label>
-            <input type="text" id="entrySpecies" placeholder="مثال: بونسيانا حمراء، تبوبيا صفراء، فيكس نتدا" />
-          </div>
-
-          <div class="two-cols">
-            <div class="field">
-              <label>عدد الأشجار</label>
-              <input type="number" id="entryTrees" min="0" placeholder="120" />
-            </div>
-            <div class="field">
-              <label>الحالة</label>
-              <select id="entryStatus">
-                <option value="مكتمل">مكتمل</option>
-                <option value="قيد التنفيذ">قيد التنفيذ</option>
-                <option value="مخطط">مخطط</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <div class="field">
-          <label>ملاحظات ميدانية</label>
-          <textarea id="entryNotes" rows="2" placeholder="الري، التربة، حالة الشارع، أو أولوية التشجير..."></textarea>
-        </div>
-
-        <div class="field">
-          <label>صور ميدانية (اختياري)</label>
-          <input type="file" id="entryPhotosInput" accept="image/*" multiple onchange="handlePhotoUpload(event)" />
-          <div class="preview-row" id="photoPreviewRow"></div>
-        </div>
-
-        <button type="submit" class="btn-save">حفظ في الأطلس</button>
-      </form>
-    </div>
-  </div>
-
-  <div class="drawer" id="sitesDrawer" onclick="if(event.target === this) closeDrawer()">
-    <div class="drawer-box">
-      <div class="drawer-head">
-        <h2>سجل الشوارع والمواقع — أطلس العارضة</h2>
-        <button class="close-btn" onclick="closeDrawer()">✕</button>
-      </div>
-
-      <div class="filter-tabs">
-        <button class="filter-tab active" id="tabAll" onclick="setDrawerFilter('all')">الكل</button>
-        <button class="filter-tab" id="tabPlanted" onclick="setDrawerFilter('planted')">🌿 شوارع مزروعة</button>
-        <button class="filter-tab" id="tabUnplanted" onclick="setDrawerFilter('unplanted')">🛣️ غير مزروعة</button>
-        <button class="filter-tab" id="tabPoints" onclick="setDrawerFilter('points')">🌳 مواقع شجر</button>
-      </div>
-
-      <input type="search" class="search-box" id="drawerSearch" placeholder="ابحث باسم الشارع أو الموقع أو نوع الشجر..." oninput="renderDrawerList()" />
-      <div id="drawerList"></div>
-    </div>
-  </div>
-
-  <script>
-    const ATLAS_STORAGE_KEY = 'al_aridah_green_atlas_v6';
-    const BASE_LAT = 17.0436;
-    const BASE_LNG = 43.0819;
-
-    const canvas = document.getElementById('atlasCanvas');
-    const ctx = canvas.getContext('2d');
-
-    let entries = JSON.parse(localStorage.getItem(ATLAS_STORAGE_KEY) || '[]');
-    let draftPhotos = [];
-    let draftStreetCoords = [];
-    let interactionMode = 'point';
-    let mapLayerType = 'topo';
-    let currentDrawerFilter = 'all';
-
-    let viewScale = 1;
-    let offsetX = 0;
-    let offsetY = 0;
-    let isDragging = false;
-    let dragStartX = 0;
-    let dragStartY = 0;
-    let pointerDownPos = { x: 0, y: 0 };
-
-    if (entries.length === 0) {
-      entries =
+      border-radius: 22px;
+      padding
