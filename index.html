@@ -1,413 +1,914 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
   <title>أطلس العارضة الأخضر</title>
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
   <style>
-    * { box-sizing: border-box; }
-    html, body {
-      margin: 0;
-      padding: 0;
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      font-family: Tahoma, Arial, sans-serif;
-      background: #143827;
-      color: #0f2118;
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;width:100%;height:100%;overflow:hidden;
+      font-family:Tahoma,Arial,sans-serif;
+      background:#143827;color:#10271b
     }
-    #atlasCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      display: block;
-      z-index: 1;
-      touch-action: none;
+    #map{
+      position:absolute;inset:0;z-index:1;
+      background:#e5ede7
     }
-    .hud-top {
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      left: 12px;
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      pointer-events: none;
+    .hud-top{
+      position:absolute;top:12px;right:12px;left:12px;
+      z-index:500;display:flex;flex-direction:column;
+      align-items:flex-start;gap:8px;pointer-events:none
     }
-    .pill {
-      pointer-events: auto;
-      background: #092618;
-      color: #fff;
-      border: 1px solid #c89d3c;
-      border-radius: 14px;
-      padding: 8px 12px;
-      font-weight: bold;
-      font-size: 14px;
+    .pill,.btn-row{pointer-events:auto}
+    .pill{
+      background:#092618;color:#fff;border:1px solid #c89d3c;
+      border-radius:14px;padding:10px 13px;font-weight:bold;
+      font-size:15px;box-shadow:0 3px 12px #0002
     }
-    .btn-row {
-      pointer-events: auto;
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+    .pill span{color:#e8c776;font-size:12px}
+    .btn-row{display:flex;gap:6px;flex-wrap:wrap}
+    button{
+      font-family:inherit;border:0;border-radius:12px;
+      padding:10px 12px;font-weight:bold;font-size:14px;
+      cursor:pointer;background:#fff;color:#092618;
+      box-shadow:0 4px 12px #0002;min-height:42px
     }
-    button {
-      font-family: inherit;
-      border: none;
-      border-radius: 11px;
-      padding: 8px 11px;
-      font-weight: bold;
-      font-size: 13px;
-      cursor: pointer;
-      background: #ffffff;
-      color: #092618;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+    button.active,.gold{background:#c89d3c;color:#fff}
+    button.green{background:#1d6e47;color:#fff}
+    button.red{background:#b83232;color:#fff}
+
+    .hud-bottom{
+      position:absolute;bottom:12px;right:12px;left:12px;
+      z-index:500;background:#fffffff2;border-radius:17px;
+      padding:11px 13px;display:flex;justify-content:space-between;
+      align-items:center;gap:10px;flex-wrap:wrap;
+      box-shadow:0 6px 20px #0003
     }
-    button.active {
-      background: #c89d3c;
-      color: #ffffff;
+    .stats{
+      display:flex;gap:12px;flex-wrap:wrap;
+      font-size:13px;font-weight:bold
     }
-    .hud-bottom {
-      position: fixed;
-      bottom: 12px;
-      right: 12px;
-      left: 12px;
-      z-index: 10;
-      background: rgba(255,255,255,0.96);
-      border-radius: 16px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-      box-shadow: 0 6px 20px rgba(0,0,0,0.22);
+    .stat{white-space:nowrap}
+    .actions{display:flex;gap:6px}
+
+    .modal{
+      display:none;position:absolute;inset:0;z-index:1000;
+      background:#0009;align-items:center;
+      justify-content:center;padding:14px
     }
-    .stats {
-      display: flex;
-      gap: 12px;
-      font-size: 13px;
-      font-weight: bold;
+    .modal.open{display:flex}
+    .modal-box{
+      background:#fff;width:100%;max-width:480px;
+      border-radius:18px;padding:16px;
+      max-height:86%;overflow:auto
     }
-    .modal {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 30;
-      background: rgba(0,0,0,0.55);
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
+    .field{margin-bottom:11px}
+    .field label{
+      display:block;font-size:13px;font-weight:bold;
+      margin-bottom:5px
     }
-    .modal.open { display: flex; }
-    .modal-box {
-      background: #fff;
-      width: 100%;
-      max-width: 460px;
-      border-radius: 18px;
-      padding: 16px;
-      max-height: 85vh;
-      overflow-y: auto;
+    .field input,.field select,.field textarea{
+      width:100%;padding:11px;border:1px solid #cbd5e1;
+      border-radius:10px;font:14px Tahoma,Arial
     }
-    .field { margin-bottom: 10px; }
-    .field label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 4px; }
-    .field input, .field select, .field textarea {
-      width: 100%;
-      padding: 9px 10px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-family: inherit;
-      font-size: 14px;
+    .list-item{
+      border:1px solid #e2e8f0;border-radius:12px;
+      padding:10px;margin-bottom:8px;
+      display:flex;justify-content:space-between;
+      align-items:center;gap:8px
     }
-    .list-item {
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 10px;
-      margin-bottom: 8px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
+    .list-item small{
+      display:block;color:#64748b;margin-top:4px
+    }
+    .list-actions{
+      display:flex;gap:5px;flex-shrink:0
+    }
+    .list-actions button{
+      padding:7px 9px;min-height:34px;font-size:12px
+    }
+    .hint{font-size:12px;color:#475569;margin:0 0 10px}
+    .leaflet-control-attribution{font-size:9px}
+
+    @media(max-width:520px){
+      .hud-top{right:10px;left:10px;top:10px}
+      .pill{font-size:13px;padding:9px 11px}
+      button{font-size:12px;padding:9px 10px}
+      .hud-bottom{
+        right:10px;left:10px;bottom:10px;padding:10px
+      }
+      .stats{gap:7px 11px;font-size:11px}
+      .actions{margin-right:auto}
     }
   </style>
 </head>
+
 <body>
-  <canvas id="atlasCanvas"></canvas>
 
-  <div class="hud-top">
-    <div class="pill">🌿 أطلس العارضة الأخضر <span id="liveCoords" style="font-size:12px;color:#e8c776;">(17.0436, 43.0819)</span></div>
-    <div class="btn-row">
-      <button id="modePointBtn" class="active" onclick="setMode('point')">🌳 إضافة شجرة</button>
-      <button id="modeStreetBtn" onclick="setMode('street')">🛣️ تحديد شارع</button>
-      <button id="finishStreetBtn" style="display:none;background:#1d6e47;color:#fff;" onclick="finishStreet()">✓ حفظ المسار</button>
-      <button id="cancelStreetBtn" style="display:none;background:#c62828;color:#fff;" onclick="cancelStreet()">إلغاء</button>
-      <button onclick="openListModal()">📋 السجل</button>
-    </div>
+<div id="map" aria-label="الخريطة التفاعلية للعارضة"></div>
+
+<div class="hud-top">
+
+  <div class="pill">
+    🌿 أطلس العارضة الأخضر
+    <span id="liveCoords">(17.0436, 43.0819)</span>
   </div>
 
-  <div class="hud-bottom">
-    <div class="stats">
-      <span>🌳 مواقع: <b id="sPoints">0</b></span>
-      <span>🌿 شوارع مزروعة: <b id="sPlanted">0</b></span>
-      <span>🛣️ غير مزروعة: <b id="sUnplanted">0</b></span>
-      <span>🌲 أشجار: <b id="sTrees">0</b></span>
-    </div>
-    <div class="btn-row">
-      <button onclick="zoomAtlas(1.2)">+</button>
-      <button onclick="zoomAtlas(0.8)">-</button>
-      <button onclick="exportJson()">💾 حفظ</button>
-    </div>
+  <div class="btn-row">
+    <button id="modePointBtn" class="active" type="button">
+      🌳 إضافة شجرة
+    </button>
+
+    <button id="modeStreetBtn" type="button">
+      🛣️ تحديد شارع
+    </button>
+
+    <button id="finishStreetBtn" class="green" type="button" hidden>
+      ✓ حفظ المسار
+    </button>
+
+    <button id="cancelStreetBtn" class="red" type="button" hidden>
+      إلغاء
+    </button>
+
+    <button id="listBtn" type="button">
+      📋 السجل
+    </button>
   </div>
 
-  <div class="modal" id="entryModal">
-    <div class="modal-box">
-      <h3 id="modalTitle" style="margin-top:0;">تسجيل جديد</h3>
-      <form onsubmit="saveItem(event)">
-        <input type="hidden" id="itemId" />
-        <input type="hidden" id="itemKind" value="point" />
-        <input type="hidden" id="itemLat" />
-        <input type="hidden" id="itemLng" />
+</div>
 
-        <div class="field" id="streetCatWrap" style="display:none;">
-          <label>تصنيف الشارع</label>
-          <select id="streetCat">
-            <option value="مزروع">شوارع مزروعة</option>
-            <option value="غير مزروع">شوارع غير مزروعة</option>
-          </select>
-        </div>
+<div class="hud-bottom">
 
-        <div class="field">
-          <label>الاسم *</label>
-          <input type="text" id="itemName" required placeholder="مثال: شارع مطل العارضة أو دوار بطحان" />
-        </div>
-
-        <div class="field">
-          <label>الأنواع النباتية</label>
-          <input type="text" id="itemSpecies" placeholder="بونسيانا، تبوبيا، فيكس..." />
-        </div>
-
-        <div class="field">
-          <label>عدد الأشجار</label>
-          <input type="number" id="itemTrees" min="0" value="0" />
-        </div>
-
-        <div class="field">
-          <label>ملاحظات</label>
-          <textarea id="itemNotes" rows="2"></textarea>
-        </div>
-
-        <div style="display:flex;gap:8px;justify-content:flex-end;">
-          <button type="button" onclick="closeModal('entryModal')">إغلاق</button>
-          <button type="submit" style="background:#124a2f;color:#fff;">حفظ</button>
-        </div>
-      </form>
-    </div>
+  <div class="stats">
+    <span class="stat">🌳 مواقع: <b id="sPoints">0</b></span>
+    <span class="stat">🌿 شوارع مزروعة: <b id="sPlanted">0</b></span>
+    <span class="stat">🛣️ غير مزروعة: <b id="sUnplanted">0</b></span>
+    <span class="stat">🌲 أشجار: <b id="sTrees">0</b></span>
   </div>
 
-  <div class="modal" id="listModal">
-    <div class="modal-box">
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-        <h3 style="margin:0;">سجل الشوارع والمواقع</h3>
-        <button onclick="closeModal('listModal')">✕</button>
+  <div class="actions">
+    <button id="exportBtn" type="button">💾 تصدير</button>
+    <button id="importBtn" type="button">📥 استيراد</button>
+    <input id="importFile" type="file" accept="application/json,.json" hidden>
+  </div>
+
+</div>
+
+<!-- نافذة إضافة موقع -->
+
+<div class="modal" id="entryModal">
+
+  <div class="modal-box">
+
+    <h3 id="modalTitle" style="margin:0 0 12px">
+      تسجيل موقع جديد
+    </h3>
+
+    <p class="hint" id="coordHint"></p>
+
+    <form id="entryForm">
+
+      <input type="hidden" id="itemId">
+      <input type="hidden" id="itemKind">
+      <input type="hidden" id="itemLat">
+      <input type="hidden" id="itemLng">
+
+      <div class="field" id="streetCatWrap" hidden>
+        <label for="streetCat">تصنيف الشارع</label>
+        <select id="streetCat">
+          <option value="مزروع">شارع مزروع</option>
+          <option value="غير مزروع">شارع غير مزروع</option>
+        </select>
       </div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
-        <button class="active" id="fAll" onclick="setFilter('all')">الكل</button>
-        <button id="fPlanted" onclick="setFilter('planted')">شوارع مزروعة</button>
-        <button id="fUnplanted" onclick="setFilter('unplanted')">غير مزروعة</button>
-        <button id="fPoints" onclick="setFilter('points')">مواقع شجر</button>
+
+      <div class="field">
+        <label for="itemName">الاسم *</label>
+        <input id="itemName" required maxlength="100"
+          placeholder="مثال: دوار بطحان أو شارع المطل">
       </div>
-      <div id="listContainer"></div>
-    </div>
+
+      <div class="field">
+        <label for="itemSpecies">الأنواع النباتية</label>
+        <input id="itemSpecies" maxlength="200"
+          placeholder="بونسيانا، تبوبيا، فيكس...">
+      </div>
+
+      <div class="field">
+        <label for="itemTrees">عدد الأشجار</label>
+        <input id="itemTrees" type="number" min="0" step="1" value="0">
+      </div>
+
+      <div class="field">
+        <label for="itemNotes">ملاحظات</label>
+        <textarea id="itemNotes" rows="3"></textarea>
+      </div>
+
+      <div style="display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" id="closeEntryBtn">إغلاق</button>
+        <button class="green" type="submit">حفظ البيانات</button>
+      </div>
+
+    </form>
   </div>
+</div>
 
-  <script>
-    const STORAGE_KEY = 'aridah_atlas_safe_v1';
-    const BASE_LAT = 17.0436;
-    const BASE_LNG = 43.0819;
-    const canvas = document.getElementById('atlasCanvas');
-    const ctx = canvas.getContext('2d');
+<!-- نافذة السجل -->
 
-    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    if (items.length === 0) {
-      items = [
-        { id: '1', kind: 'point', name: 'دوار بطحان', species: 'تبوبيا صفراء، فيكس', trees: 150, lat: 17.0436, lng: 43.0819, notes: '' },
-        { id: '2', kind: 'street', streetCat: 'مزروع', name: 'شارع مطل العارضة', species: 'بونسيانا حمراء', trees: 120, coords: [[17.045, 43.083], [17.048, 43.087], [17.051, 43.091]], notes: '' },
-        { id: '3', kind: 'street', streetCat: 'غير مزروع', name: 'شارع الوادي', species: '', trees: 0, coords: [[17.041, 43.077], [17.043, 43.080]], notes: 'بانتظار التشجير' }
-      ];
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+<div class="modal" id="listModal">
+
+  <div class="modal-box">
+
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+      <h3 style="margin:0">سجل الشوارع والمواقع</h3>
+      <button id="closeListBtn" type="button">✕</button>
+    </div>
+
+    <div class="btn-row" style="margin-bottom:12px">
+      <button class="active" data-filter="all" type="button">الكل</button>
+      <button data-filter="planted" type="button">مزروعة</button>
+      <button data-filter="unplanted" type="button">غير مزروعة</button>
+      <button data-filter="points" type="button">مواقع الأشجار</button>
+    </div>
+
+    <div id="listContainer"></div>
+
+  </div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+(() => {
+
+'use strict';
+
+const STORAGE_KEY = 'aridah_atlas_leaflet_v1';
+const CENTER = [17.0436, 43.0819];
+
+const $ = id => document.getElementById(id);
+
+let items = [];
+
+try {
+  items = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+  if (!Array.isArray(items)) items = [];
+} catch (_) {
+  items = [];
+}
+
+let mode = 'point';
+let draft = [];
+let draftLine = null;
+let draftMarkers = [];
+let filter = 'all';
+
+
+// إنشاء الخريطة
+
+const map = L.map('map', {
+  zoomControl: false
+}).setView(CENTER, 15);
+
+L.control.zoom({
+  position: 'bottomleft'
+}).addTo(map);
+
+
+// طبقة الخريطة الحقيقية
+
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  maxZoom: 19,
+  attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+
+
+const layer = L.layerGroup().addTo(map);
+
+
+// حفظ البيانات محليًا
+
+function persist() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+}
+
+
+// حماية النصوص
+
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({
+    '&':'&amp;',
+    '<':'&lt;',
+    '>':'&gt;',
+    '"':'&quot;',
+    "'":'&#39;'
+  }[c]));
+}
+
+
+// أيقونة الشجرة
+
+function markerIcon() {
+  return L.divIcon({
+    className:'tree-marker',
+    html:'<div style="font-size:25px;line-height:28px;text-shadow:0 1px 3px #fff">🌳</div>',
+    iconSize:[30,30],
+    iconAnchor:[15,15]
+  });
+}
+
+
+// عرض المواقع على الخريطة
+
+function render() {
+
+  layer.clearLayers();
+
+  items.forEach(it => {
+
+    if (
+      it.kind === 'street' &&
+      Array.isArray(it.coords) &&
+      it.coords.length >= 2
+    ) {
+
+      const planted = it.streetCat === 'مزروع';
+
+      const line = L.polyline(it.coords, {
+        color: planted ? '#16834e' : '#64748b',
+        weight: 6,
+        opacity: .9,
+        dashArray: planted ? null : '9 8'
+      }).addTo(layer);
+
+      line.bindPopup(`
+        <b>${esc(it.name)}</b><br>
+        ${planted ? 'شارع مزروع' : 'شارع غير مزروع'}<br>
+        عدد الأشجار: ${Number(it.trees)||0}<br>
+        ${esc(it.species||'')}
+      `);
+
+    } else if (
+      Number.isFinite(Number(it.lat)) &&
+      Number.isFinite(Number(it.lng))
+    ) {
+
+      const m = L.marker(
+        [Number(it.lat), Number(it.lng)],
+        {icon:markerIcon()}
+      ).addTo(layer);
+
+      m.bindPopup(`
+        <b>${esc(it.name)}</b><br>
+        عدد الأشجار: ${Number(it.trees)||0}<br>
+        ${esc(it.species||'')}<br>
+        ${esc(it.notes||'')}
+      `);
+
     }
 
-    let mode = 'point';
-    let filterType = 'all';
-    let draftCoords = [];
-    let pendingStreetCoords = [];
-    let scale = 1, offX = 0, offY = 0;
-    let dragging = false, startX = 0, startY = 0, downPt = { x: 0, y: 0 };
+  });
 
-    function saveLocal() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  updateStats();
+
+}
+
+
+// الإحصائيات
+
+function updateStats() {
+
+  $('sPoints').textContent =
+    items.filter(x=>x.kind==='point').length;
+
+  $('sPlanted').textContent =
+    items.filter(x=>x.kind==='street'&&x.streetCat==='مزروع').length;
+
+  $('sUnplanted').textContent =
+    items.filter(x=>x.kind==='street'&&x.streetCat!=='مزروع').length;
+
+  $('sTrees').textContent =
+    items.reduce((n,x)=>n+(Number(x.trees)||0),0);
+
+}
+
+
+// النوافذ
+
+function showModal(id) {
+  $(id).classList.add('open');
+}
+
+function closeModal(id) {
+  $(id).classList.remove('open');
+}
+
+
+// فتح نموذج التسجيل
+
+function openEntry(kind, latlng, coords, existing) {
+
+  $('entryForm').reset();
+
+  $('itemId').value = existing?.id || '';
+  $('itemKind').value = kind;
+
+  $('itemLat').value = latlng ? latlng.lat : '';
+  $('itemLng').value = latlng ? latlng.lng : '';
+
+  $('itemName').value = existing?.name || '';
+  $('itemSpecies').value = existing?.species || '';
+  $('itemTrees').value = existing?.trees ?? 0;
+  $('itemNotes').value = existing?.notes || '';
+
+  $('streetCat').value = existing?.streetCat || 'مزروع';
+
+  $('streetCatWrap').hidden = kind !== 'street';
+
+  $('modalTitle').textContent = existing
+    ? 'تعديل البيانات'
+    : (kind==='street'?'تسجيل شارع جديد':'إضافة موقع شجرة');
+
+  $('coordHint').textContent =
+    kind==='point' && latlng
+    ? `الإحداثيات: ${latlng.lat.toFixed(6)}, ${latlng.lng.toFixed(6)}`
+    : 'تم تسجيل مسار الشارع على الخريطة';
+
+  $('entryForm').dataset.coords =
+    coords ? JSON.stringify(coords) :
+    (existing?.coords ? JSON.stringify(existing.coords) : '');
+
+  showModal('entryModal');
+
+  setTimeout(()=>$('itemName').focus(),100);
+
+}
+
+
+// تنظيف المسار المؤقت
+
+function clearDraft() {
+
+  draft = [];
+
+  if (draftLine) {
+    map.removeLayer(draftLine);
+  }
+
+  draftLine = null;
+
+  draftMarkers.forEach(m=>map.removeLayer(m));
+
+  draftMarkers = [];
+
+}
+
+
+// تحديث أزرار الوضع
+
+function updateModeUI() {
+
+  $('modePointBtn').classList.toggle('active',mode==='point');
+
+  $('modeStreetBtn').classList.toggle('active',mode==='street');
+
+  $('finishStreetBtn').hidden = mode!=='street';
+
+  $('cancelStreetBtn').hidden = mode!=='street';
+
+  map.getContainer().style.cursor =
+    mode==='street'?'crosshair':'pointer';
+
+}
+
+
+// تغيير الوضع
+
+function setMode(next) {
+
+  clearDraft();
+
+  mode=next;
+
+  updateModeUI();
+
+}
+
+
+// النقر على الخريطة
+
+map.on('click', e => {
+
+  $('liveCoords').textContent =
+    `(${e.latlng.lat.toFixed(4)}, ${e.latlng.lng.toFixed(4)})`;
+
+  if (mode==='point') {
+
+    openEntry('point',e.latlng);
+
+  } else {
+
+    draft.push([e.latlng.lat,e.latlng.lng]);
+
+    if (draftLine) {
+      map.removeLayer(draftLine);
     }
 
-    function resize() {
-      const dpr = window.devicePixelRatio || 1;
-      canvas.width = window.innerWidth * dpr;
-      canvas.height = window.innerHeight * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      render();
+    draftLine = L.polyline(draft,{
+      color:'#c89d3c',
+      weight:6,
+      dashArray:'7 6'
+    }).addTo(map);
+
+    const dot = L.circleMarker(e.latlng,{
+      radius:5,
+      color:'#fff',
+      weight:2,
+      fillColor:'#c89d3c',
+      fillOpacity:1
+    }).addTo(map);
+
+    draftMarkers.push(dot);
+
+  }
+
+});
+
+
+// أزرار إضافة الشجرة والشارع
+
+$('modePointBtn').addEventListener('click',()=>{
+  setMode('point');
+});
+
+$('modeStreetBtn').addEventListener('click',()=>{
+  setMode('street');
+});
+
+$('cancelStreetBtn').addEventListener('click',()=>{
+  setMode('point');
+});
+
+
+// إنهاء رسم الشارع
+
+$('finishStreetBtn').addEventListener('click',()=>{
+
+  if(draft.length<2) {
+    alert('حددي نقطتين على الأقل لرسم الشارع.');
+    return;
+  }
+
+  const coords=draft.map(p=>[...p]);
+
+  clearDraft();
+
+  setMode('point');
+
+  openEntry('street',null,coords);
+
+});
+
+
+// حفظ البيانات
+
+$('entryForm').addEventListener('submit',e=>{
+
+  e.preventDefault();
+
+  const name=$('itemName').value.trim();
+
+  if(!name) {
+    alert('يرجى كتابة اسم الموقع.');
+    return;
+  }
+
+  const trees=Math.max(
+    0,
+    Math.floor(Number($('itemTrees').value)||0)
+  );
+
+  const kind=$('itemKind').value;
+
+  const id=$('itemId').value ||
+    (Date.now().toString(36)+Math.random().toString(36).slice(2,7));
+
+  const item={
+    id,
+    kind,
+    name,
+    species:$('itemSpecies').value.trim(),
+    trees,
+    notes:$('itemNotes').value.trim()
+  };
+
+  if(kind==='point') {
+
+    item.lat=Number($('itemLat').value);
+    item.lng=Number($('itemLng').value);
+
+  } else {
+
+    item.streetCat=$('streetCat').value;
+
+    try {
+      item.coords=JSON.parse(
+        $('entryForm').dataset.coords||'[]'
+      );
+    } catch(_) {
+      item.coords=[];
     }
 
-    function toScreen(lat, lng) {
-      const px = 9000 * scale;
-      return {
-        x: window.innerWidth / 2 + offX + (lng - BASE_LNG) * px,
-        y: window.innerHeight / 2 + offY - (lat - BASE_LAT) * px
-      };
-    }
+  }
 
-    function toGeo(x, y) {
-      const px = 9000 * scale;
-      return {
-        lng: BASE_LNG + (x - (window.innerWidth / 2 + offX)) / px,
-        lat: BASE_LAT - (y - (window.innerHeight / 2 + offY)) / px
-      };
-    }
+  const idx=items.findIndex(x=>x.id===id);
 
-    function updateStats() {
-      const pts = items.filter(i => i.kind !== 'street');
-      const pl = items.filter(i => i.kind === 'street' && i.streetCat === 'مزروع');
-      const un = items.filter(i => i.kind === 'street' && i.streetCat !== 'مزروع');
-      const tr = items.reduce((a, b) => a + Number(b.trees || 0), 0);
-      document.getElementById('sPoints').textContent = pts.length;
-      document.getElementById('sPlanted').textContent = pl.length;
-      document.getElementById('sUnplanted').textContent = un.length;
-      document.getElementById('sTrees').textContent = tr;
-    }
+  if(idx>=0) {
+    items[idx]=item;
+  } else {
+    items.push(item);
+  }
 
-    function drawTree(x, y, color, name) {
-      ctx.save();
-      ctx.translate(x, y);
-      ctx.fillStyle = '#6b4423';
-      ctx.fillRect(-2, -10, 4, 11);
-      ctx.fillStyle = color;
-      ctx.strokeStyle = '#fff';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.arc(0, -17, 10, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.stroke();
-      ctx.font = 'bold 11px Tahoma, Arial, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillStyle = '#092618';
-      ctx.fillText(name || '', 0, 15);
-      ctx.restore();
-    }
+  persist();
 
-    function render() {
-      updateStats();
-      const w = window.innerWidth, h = window.innerHeight;
-      ctx.fillStyle = '#e5ede7';
-      ctx.fillRect(0, 0, w, h);
+  render();
 
-      const step = 60 * scale;
-      ctx.strokeStyle = 'rgba(18, 74, 47, 0.12)';
-      ctx.lineWidth = 1;
-      for (let x = ((offX % step) + step) % step; x < w; x += step) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+  closeModal('entryModal');
+
+});
+
+
+// فتح السجل
+
+function openList() {
+
+  renderList();
+
+  showModal('listModal');
+
+}
+
+
+// عرض السجلات
+
+function renderList() {
+
+  const container=$('listContainer');
+
+  container.innerHTML='';
+
+  const visible=items.filter(it=>
+    filter==='all' ||
+    (filter==='points'&&it.kind==='point') ||
+    (filter==='planted'&&it.kind==='street'&&it.streetCat==='مزروع') ||
+    (filter==='unplanted'&&it.kind==='street'&&it.streetCat!=='مزروع')
+  );
+
+  if(!visible.length) {
+
+    container.innerHTML=
+      '<p style="text-align:center;color:#64748b">لا توجد سجلات في هذا التصنيف.</p>';
+
+    return;
+  }
+
+  visible.forEach(it=>{
+
+    const row=document.createElement('div');
+
+    row.className='list-item';
+
+    const desc=it.kind==='street'
+      ? (it.streetCat==='مزروع'?'شارع مزروع':'شارع غير مزروع')
+      : 'موقع شجرة';
+
+    row.innerHTML=`
+      <div style="min-width:0">
+        <b>${esc(it.name)}</b>
+        <small>${desc} • ${Number(it.trees)||0} شجرة</small>
+      </div>
+
+      <div class="list-actions">
+        <button type="button" data-action="show">عرض</button>
+        <button type="button" data-action="edit">تعديل</button>
+        <button type="button" class="red" data-action="delete">حذف</button>
+      </div>
+    `;
+
+    // عرض الموقع
+
+    row.querySelector('[data-action="show"]').addEventListener('click',()=>{
+
+      closeModal('listModal');
+
+      if(it.kind==='point') {
+        map.setView([it.lat,it.lng],18);
+      } else {
+        map.fitBounds(it.coords,{padding:[35,35]});
       }
-      for (let y = ((offY % step) + step) % step; y < h; y += step) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
 
-      items.forEach(it => {
-        if (it.kind === 'street' && Array.isArray(it.coords) && it.coords.length > 1) {
-          const isPlanted = it.streetCat === 'مزروع';
-          ctx.save();
-          ctx.beginPath();
-          it.coords.forEach((c, idx) => {
-            const p = toScreen(c[0], c[1]);
-            if (idx === 0) ctx.moveTo(p.x, p.y);
-            else ctx.lineTo(p.x, p.y);
-          });
-          ctx.strokeStyle = isPlanted ? '#1d6e47' : '#64748b';
-          ctx.lineWidth = 6;
-          if (!isPlanted) ctx.setLineDash([9, 7]);
-          ctx.stroke();
-          ctx.setLineDash([]);
-          const start = toScreen(it.coords[0][0], it.coords[0][1]);
-          ctx.font = 'bold 12px Tahoma, Arial, sans-serif';
-          ctx.fillStyle = isPlanted ? '#124a2f' : '#334155';
-          ctx.fillText(it.name, start.x + 6, start.y - 8);
-          ctx.restore();
-        } else if (typeof it.lat === 'number' && typeof it.lng === 'number') {
-          const p = toScreen(it.lat, it.lng);
-          drawTree(p.x, p.y, '#124a2f', it.name);
-        }
-      });
-
-      if (draftCoords.length > 0) {
-        ctx.save();
-        ctx.beginPath();
-        draftCoords.forEach((c, idx) => {
-          const p = toScreen(c[0], c[1]);
-          if (idx === 0) ctx.moveTo(p.x, p.y);
-          else ctx.lineTo(p.x, p.y);
-        });
-        ctx.strokeStyle = '#c89d3c';
-        ctx.lineWidth = 5;
-        ctx.stroke();
-        draftCoords.forEach(c => {
-          const p = toScreen(c[0], c[1]);
-          ctx.beginPath();
-          ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
-          ctx.fillStyle = '#c89d3c';
-          ctx.fill();
-        });
-        ctx.restore();
-      }
-    }
-
-    function zoomAtlas(f) {
-      scale = Math.min(3.5, Math.max(0.5, scale * f));
-      render();
-    }
-
-    function setMode(m) {
-      mode = m;
-      document.getElementById('modePointBtn').classList.toggle('active', m === 'point');
-      document.getElementById('modeStreetBtn').classList.toggle('active', m === 'street');
-      const isStreet = m === 'street';
-      document.getElementById('finishStreetBtn').style.display = isStreet ? 'inline-block' : 'none';
-      document.getElementById('cancelStreetBtn').style.display = isStreet ? 'inline-block' : 'none';
-      draftCoords = [];
-      render();
-    }
-
-    function cancelStreet() {
-      draftCoords = [];
-      setMode('point');
-    }
-
-    function finishStreet() {
-      if (draftCoords.length < 2) {
-        alert('اضغطي على نقطتين على الأقل للشارع.');
-        return;
-      }
-      pendingStreetCoords = draftCoords.map(c => [...c]);
-      draftCoords = [];
-      setMode('point');
-      openEntryModal('street', null, { coords: pendingStreetCoords });
-    }
-
-    canvas.addEventListener('pointerdown', e => {
-      dragging = true;
-      startX = e.clientX - offX;
-      startY = e.clientY - offY;
-      downPt = { x: e.clientX, y: e.clientY };
     });
 
-    canvas.addEventListener('pointermove', e => {
-      const g = toGeo(e.clientX, e.clientY);
-      document.getElementBy
+    // تعديل الموقع
+
+    row.querySelector('[data-action="edit"]').addEventListener('click',()=>{
+
+      closeModal('listModal');
+
+      openEntry(
+        it.kind,
+        it.kind==='point'?{lat:it.lat,lng:it.lng}:null,
+        it.coords,
+        it
+      );
+
+    });
+
+    // حذف الموقع
+
+    row.querySelector('[data-action="delete"]').addEventListener('click',()=>{
+
+      if(confirm(`هل تريدين حذف "${it.name}"؟`)) {
+
+        items=items.filter(x=>x.id!==it.id);
+
+        persist();
+
+        render();
+
+        renderList();
+
+      }
+
+    });
+
+    container.appendChild(row);
+
+  });
+
+}
+
+
+// أزرار السجل
+
+$('listBtn').addEventListener('click',openList);
+
+$('closeEntryBtn').addEventListener('click',()=>{
+  closeModal('entryModal');
+});
+
+$('closeListBtn').addEventListener('click',()=>{
+  closeModal('listModal');
+});
+
+
+// تصفية السجل
+
+document.querySelectorAll('[data-filter]').forEach(b=>
+
+  b.addEventListener('click',()=>{
+
+    filter=b.dataset.filter;
+
+    document.querySelectorAll('[data-filter]').forEach(x=>
+      x.classList.toggle('active',x===b)
+    );
+
+    renderList();
+
+  })
+
+);
+
+
+// تصدير البيانات
+
+$('exportBtn').addEventListener('click',()=>{
+
+  const blob=new Blob([
+    JSON.stringify({
+      title:'أطلس العارضة الأخضر',
+      exportedAt:new Date().toISOString(),
+      items
+    },null,2)
+  ],{type:'application/json'});
+
+  const url=URL.createObjectURL(blob);
+
+  const a=document.createElement('a');
+
+  a.href=url;
+
+  a.download='aridah-green-atlas.json';
+
+  a.click();
+
+  URL.revokeObjectURL(url);
+
+});
+
+
+// استيراد البيانات
+
+$('importBtn').addEventListener('click',()=>{
+  $('importFile').click();
+});
+
+$('importFile').addEventListener('change',async e=>{
+
+  const file=e.target.files[0];
+
+  if(!file) return;
+
+  try {
+
+    const data=JSON.parse(await file.text());
+
+    const incoming=Array.isArray(data)?data:data.items;
+
+    if(!Array.isArray(incoming)) throw new Error();
+
+    if(confirm(`سيتم استبدال السجلات الحالية بعدد ${incoming.length}. هل تتابعين؟`)) {
+
+      items=incoming;
+
+      persist();
+
+      render();
+
+      alert('تم استيراد البيانات بنجاح.');
+
+    }
+
+  } catch(_) {
+
+    alert('تعذر قراءة الملف. تأكدي أنه ملف JSON صادر من الأطلس.');
+
+  }
+
+  e.target.value='';
+
+});
+
+
+// بيانات تجريبية عند أول تشغيل
+
+if(!localStorage.getItem(STORAGE_KEY)) {
+
+  items=[
+
+    {
+      id:'demo-1',
+      kind:'point',
+      name:'دوار بطحان',
+      species:'تبوبيا صفراء، فيكس',
+      trees:150,
+      lat:17.0436,
+      lng:43.0819,
+      notes:'بيانات تجريبية قابلة للتعديل'
+    },
+
+    {
+      id:'demo-2',
+      kind:'street',
+      streetCat:'مزروع',
+      name:'شارع مطل العارضة',
+      species:'بونسيانا حمراء',
+      trees:120,
+      coords:[
+        [17.045,43.083],
+        [17.048,43.087],
+        [17.051,43.091]
+      ],
+      notes:'بيانات تجريبية قابلة للتعديل'
+    }
+
+  ];
+
+  persist();
+
+}
+
+
+// تشغيل الخريطة
+
+render();
+
+setTimeout(()=>{
+  map.invalidateSize();
+},250);
+
+window.addEventListener('resize',()=>{
+  map.invalidateSize();
+});
+
+})();
+
+</script>
+
+</body>
+</html>
