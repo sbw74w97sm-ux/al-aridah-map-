@@ -86,7 +86,7 @@ padding:7px 10px;border-radius:10px;cursor:pointer
 }
 .layer-btn.active{background:var(--forest);color:white}
 
-/* أدوات رسم الشوارع */
+/* أدوات رسم الشوارع وتحديد مواقع الخزانات */
 .street-tools{
 position:fixed;top:calc(env(safe-area-inset-top) + 119px);
 right:10px;left:10px;z-index:870;
@@ -102,6 +102,8 @@ box-shadow:var(--shadow);cursor:pointer
 }
 .street-btn.green{background:#134e32;color:white}
 .street-btn.red{background:#a83232;color:white}
+.street-btn.blue{background:#0f5c8a;color:white}
+.street-btn.blue.active-mode{outline:3px solid var(--gold-light)}
 .street-btn.gold{background:#c89d3c;color:white}
 .street-btn:disabled{opacity:.45;cursor:not-allowed}
 
@@ -123,10 +125,10 @@ display:flex;align-items:center;justify-content:space-between;
 gap:7px;background:var(--surface);border:1px solid var(--border);
 border-radius:20px;padding:8px 10px;box-shadow:var(--shadow)
 }
-.dock-stats{display:flex;align-items:center;gap:9px}
+.dock-stats{display:flex;align-items:center;gap:8px}
 .dock-stat{text-align:center}
-.dock-stat strong{display:block;font-size:.95rem;font-weight:800;color:var(--forest-deep)}
-.dock-stat span{font-size:.65rem;color:var(--muted)}
+.dock-stat strong{display:block;font-size:.92rem;font-weight:800;color:var(--forest-deep)}
+.dock-stat span{font-size:.63rem;color:var(--muted)}
 .dock-divider{width:1px;height:25px;background:var(--border)}
 .dock-actions{display:flex;gap:5px}
 .btn-sites,.btn-gps-float{
@@ -145,12 +147,12 @@ z-index:1500;align-items:flex-end;justify-content:center
 .drawer.open,.modal.open{display:flex}
 .drawer-box,.modal-card{
 background:var(--surface);width:100%;max-width:640px;
-max-height:85%;overflow-y:auto;
+max-height:86%;overflow-y:auto;
 border-radius:25px 25px 0 0;
 padding:17px 15px calc(env(safe-area-inset-bottom) + 20px);
 box-shadow:var(--shadow)
 }
-.modal-card{max-width:560px;border-top:3px solid var(--gold)}
+.modal-card{max-width:580px;border-top:3px solid var(--gold)}
 .drawer-head,.modal-top{
 display:flex;justify-content:space-between;align-items:center;
 margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)
@@ -164,26 +166,32 @@ border:1px solid var(--border);background:var(--surface-muted);
 font-size:1rem;cursor:pointer
 }
 .search-box,.field input,.field select,.field textarea{
-width:100%;padding:11px 12px;border-radius:12px;
+width:100%;padding:10px 12px;border-radius:12px;
 border:1px solid var(--border);background:var(--surface-muted);
-font-family:inherit;font-size:16px;color:var(--text)
+font-family:inherit;font-size:15px;color:var(--text)
 }
 .search-box{margin-bottom:10px}
-.field{margin-bottom:11px}
+.field{margin-bottom:10px}
 .field label{
-display:block;font-size:.82rem;font-weight:700;
-margin-bottom:5px;color:var(--forest-deep)
+display:block;font-size:.8rem;font-weight:700;
+margin-bottom:4px;color:var(--forest-deep)
 }
 .two-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.form-section-banner{
+background:#eef6f1;border-inline-start:4px solid var(--forest);
+color:var(--forest-deep);font-size:.82rem;font-weight:800;
+padding:7px 10px;border-radius:8px;margin:12px 0 8px
+}
 .coord-pill{
 background:#fbf6e8;border:1px solid rgba(200,157,60,.45);
 color:#6f4e08;border-radius:11px;padding:8px 10px;
-font-size:.75rem;font-weight:700;margin-bottom:12px
+font-size:.75rem;font-weight:700;margin-bottom:10px
 }
 .btn-save{
 width:100%;padding:13px;border:0;border-radius:14px;
 background:linear-gradient(135deg,var(--forest-deep),var(--forest-mid));
-color:white;font-family:inherit;font-size:.95rem;font-weight:800;cursor:pointer
+color:white;font-family:inherit;font-size:.95rem;font-weight:800;cursor:pointer;
+margin-top:6px
 }
 .btn-mini{
 padding:6px 9px;border-radius:9px;border:1px solid var(--border);
@@ -193,13 +201,15 @@ font-size:.73rem;font-weight:700;cursor:pointer
 .btn-mini.danger{color:var(--danger);background:#fff1f1}
 .preview-row{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .preview-row img{width:65px;height:65px;object-fit:cover;border-radius:9px}
+.popup-photos{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}
+.popup-photos img{width:56px;height:56px;object-fit:cover;border-radius:7px}
 .site-item{
 border:1px solid var(--border);background:white;border-radius:14px;
 padding:11px;margin-bottom:8px;display:flex;
 justify-content:space-between;align-items:center;gap:8px
 }
 .site-item h3{margin:0;font-size:.9rem;color:var(--forest-deep)}
-.site-item p{margin:3px 0 0;font-size:.75rem;color:var(--muted)}
+.site-item p{margin:3px 0 0;font-size:.74rem;color:var(--muted)}
 .site-item-btns{display:flex;gap:4px;flex-shrink:0}
 .section-title{
 font-size:.95rem;color:var(--forest);font-weight:800;
@@ -209,17 +219,23 @@ margin:15px 0 8px;padding-bottom:6px;border-bottom:1px solid var(--border)
 text-align:center;font-size:.75rem;color:var(--muted);
 margin-top:16px;padding-top:10px;border-top:1px solid var(--border);font-weight:700
 }
-.leaflet-popup-content{font-family:'Tajawal',sans-serif!important;line-height:1.6!important}
-.popup-title{font-weight:800;color:var(--forest-deep);font-size:.95rem}
+.leaflet-popup-content{
+font-family:'Tajawal',sans-serif!important;
+line-height:1.55!important;
+max-height:280px;overflow-y:auto
+}
+.popup-title{font-weight:800;color:var(--forest-deep);font-size:.95rem;margin-bottom:4px}
+.popup-subhead{font-weight:800;color:var(--forest);font-size:.82rem;margin:7px 0 3px;border-top:1px dashed var(--border);padding-top:5px}
 .popup-btns{display:flex;gap:5px;margin-top:8px}
 @media(max-width:390px){
 .brand-title{font-size:.78rem}
 .brand-sub{font-size:.58rem}
 .icon-btn{font-size:.66rem;padding:7px}
 .layer-btn{font-size:.68rem;padding:6px 8px}
-.street-btn{font-size:.66rem;padding:6px 8px}
-.dock-stats{gap:6px}
+.street-btn{font-size:.66rem;padding:6px 7px}
+.dock-stats{gap:5px}
 .btn-sites,.btn-gps-float{font-size:.69rem;padding:8px}
+.two-cols{grid-template-columns:1fr}
 }
 </style>
 </head>
@@ -249,6 +265,7 @@ margin-top:16px;padding-top:10px;border-top:1px solid var(--border);font-weight:
 </div>
 
 <div class="street-tools">
+  <button class="street-btn blue" id="tankModeBtn" onclick="toggleTankPlacementMode()">💧 تحديد مواقع الخزانات</button>
   <button class="street-btn green" onclick="startStreetDrawing('مزروع')">🌳 شارع مزروع</button>
   <button class="street-btn red" onclick="startStreetDrawing('غير مزروع')">🚧 شارع غير مزروع</button>
   <button class="street-btn gold" id="finishStreetBtn" onclick="finishStreetDrawing()" disabled>✓ إنهاء وحفظ الشارع</button>
@@ -264,6 +281,8 @@ margin-top:16px;padding-top:10px;border-top:1px solid var(--border);font-weight:
     <div class="dock-stat"><strong id="countTrees">0</strong><span>شجرة</span></div>
     <div class="dock-divider"></div>
     <div class="dock-stat"><strong id="countStreets">0</strong><span>شوارع</span></div>
+    <div class="dock-divider"></div>
+    <div class="dock-stat"><strong id="countTanks">0</strong><span>خزانات</span></div>
   </div>
   <div class="dock-actions">
     <button class="btn-sites" onclick="openDrawer()">📋 السجل</button>
@@ -271,7 +290,7 @@ margin-top:16px;padding-top:10px;border-top:1px solid var(--border);font-weight:
   </div>
 </div>
 
-<!-- نموذج الموقع -->
+<!-- نموذج الموقع (البيانات الأولى + البيانات الفنية المطلوبة ورقم الخزان تحت) -->
 <div class="modal" id="entryModal">
   <div class="modal-card">
     <div class="modal-top">
@@ -284,6 +303,8 @@ margin-top:16px;padding-top:10px;border-top:1px solid var(--border);font-weight:
       <input type="hidden" id="siteId">
       <input type="hidden" id="siteLat">
       <input type="hidden" id="siteLng">
+
+      <div class="form-section-banner">البيانات الأساسية للموقع</div>
 
       <div class="field">
         <label>اسم الموقع *</label>
@@ -320,26 +341,167 @@ margin-top:16px;padding-top:10px;border-top:1px solid var(--border);font-weight:
         <textarea id="siteNotes" rows="2" placeholder="الري، التربة، المسافات، أو تفاصيل إضافية"></textarea>
       </div>
 
+      <div class="form-section-banner">البيانات الفنية والري والتشغيل</div>
+
+      <div class="two-cols">
+        <div class="field">
+          <label>نوع شبكة الري</label>
+          <select id="irrigationType">
+            <option value="">غير محدد</option>
+            <option value="تنقيط">تنقيط</option>
+            <option value="رذاذ">رذاذ</option>
+            <option value="فوارات / نوافير">فوارات / نوافير</option>
+            <option value="ري سطحي">ري سطحي</option>
+            <option value="ري تحت سطحي">ري تحت سطحي</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>طول الشبكة (متر)</label>
+          <input type="number" id="networkLength" min="0" step="0.1" placeholder="مثال: 250">
+        </div>
+      </div>
+
+      <div class="two-cols">
+        <div class="field">
+          <label>حجم الشبكة / القطر</label>
+          <input id="networkSize" placeholder="مثال: 2 بوصة أو خط رئيسي 63 مم">
+        </div>
+        <div class="field">
+          <label>الاحتياج المائي للمزروعات</label>
+          <input id="waterRequirement" placeholder="مثال: 25 لتر / شجرة يومياً">
+        </div>
+      </div>
+
+      <div class="two-cols">
+        <div class="field">
+          <label>مصدر الماء</label>
+          <select id="waterSource">
+            <option value="">غير محدد</option>
+            <option value="خزان الموقع">خزان الموقع</option>
+            <option value="مياه معالجة">مياه معالجة</option>
+            <option value="صهاريج / وايتات">صهاريج / وايتات</option>
+            <option value="شبكة بلدية">شبكة بلدية</option>
+            <option value="بئر">بئر</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>رقم الخزان المغذي</label>
+          <select id="tankNumberSelect" onchange="syncTankNumberInput()">
+            <option value="">اختر رقم الخزان أو أدخله</option>
+          </select>
+          <input id="tankNumberInput" style="margin-top:6px" placeholder="رقم الخزان (مثال: 1 أو خزان-2)">
+        </div>
+      </div>
+
+      <div class="two-cols">
+        <div class="field">
+          <label>نظام الأحواض</label>
+          <input id="basinSystem" placeholder="مثال: أحواض منفصلة أو طولية أو غائرة">
+        </div>
+        <div class="field">
+          <label>نظام الزراعة</label>
+          <input id="plantingSystem" placeholder="مثال: صفوف منتظمة أو مجموعات">
+        </div>
+      </div>
+
+      <div class="two-cols">
+        <div class="field">
+          <label>أطوال الأشجار</label>
+          <input id="treeHeights" placeholder="مثال: 1.5 - 3 متر">
+        </div>
+        <div class="field">
+          <label>الأشجار مضاءة من عدمه</label>
+          <select id="treesIlluminated">
+            <option value="">غير محدد</option>
+            <option value="مضاءة">مضاءة</option>
+            <option value="غير مضاءة">غير مضاءة</option>
+            <option value="إضاءة جزئية">إضاءة جزئية</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="two-cols">
+        <div class="field">
+          <label>مواعيد الري</label>
+          <input id="wateringSchedule" placeholder="مثال: يومياً 6 صباحاً أو كل يومين">
+        </div>
+        <div class="field">
+          <label>مواعيد التسميد</label>
+          <input id="fertilizingSchedule" placeholder="مثال: شهرياً أو كل 45 يوماً">
+        </div>
+      </div>
+
       <div class="field">
-        <label>صور ميدانية (اختياري)</label>
+        <label>صور داعمة (اختياري)</label>
         <input type="file" id="sitePhotosInput" accept="image/*" multiple onchange="handlePhotoUpload(event)">
         <div class="preview-row" id="photoPreviewRow"></div>
       </div>
+
       <button type="submit" class="btn-save">حفظ ومزامنة على الخريطة</button>
     </form>
   </div>
 </div>
 
-<!-- سجل المواقع والشوارع -->
+<!-- نموذج تسجيل وتعديل الخزان -->
+<div class="modal" id="tankModal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h2 id="tankModalTitle">تسجيل موقع خزان على الخريطة</h2>
+      <button class="close-btn" onclick="closeTankModal()">✕</button>
+    </div>
+    <div class="coord-pill" id="tankCoordDisplay">الإحداثيات</div>
+
+    <form id="tankForm" onsubmit="saveTankFromMap(event)">
+      <input type="hidden" id="tankId">
+      <input type="hidden" id="tankLat">
+      <input type="hidden" id="tankLng">
+
+      <div class="two-cols">
+        <div class="field">
+          <label>رقم الخزان *</label>
+          <input id="tankNumber" required placeholder="مثال: 1 أو T-01">
+        </div>
+        <div class="field">
+          <label>اسم / وصف موقع الخزان</label>
+          <input id="tankName" placeholder="مثال: خزان طريق العارضة الرئيسي">
+        </div>
+      </div>
+
+      <div class="two-cols">
+        <div class="field">
+          <label>سعة الخزان (م³ / لتر)</label>
+          <input id="tankCapacity" placeholder="مثال: 50 م³">
+        </div>
+        <div class="field">
+          <label>مصدر تغذية الخزان</label>
+          <input id="tankSource" placeholder="مثال: صهاريج / شبكة / بئر">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>ملاحظات الخزان</label>
+        <textarea id="tankNotes" rows="2" placeholder="الحالة الإنشائية أو الشوارع التي يغذيها"></textarea>
+      </div>
+
+      <button type="submit" class="btn-save">حفظ ومزامنة الخزان</button>
+    </form>
+  </div>
+</div>
+
+<!-- سجل المواقع والخزانات والشوارع -->
 <div class="drawer" id="sitesDrawer" onclick="if(event.target===this)closeDrawer()">
   <div class="drawer-box">
     <div class="drawer-head">
       <h2>سجل أطلس العارضة الأخضر</h2>
       <button class="close-btn" onclick="closeDrawer()">✕</button>
     </div>
-    <input type="search" class="search-box" id="drawerSearch" placeholder="ابحث باسم الموقع أو الشارع..." oninput="renderDrawerList()">
+    <input type="search" class="search-box" id="drawerSearch" placeholder="ابحث باسم الموقع أو الشارع أو رقم الخزان..." oninput="renderDrawerList()">
     <h3 class="section-title">مواقع التشجير</h3>
     <div id="drawerList"></div>
+    <h3 class="section-title">مواقع الخزانات</h3>
+    <div id="tankDrawerList"></div>
     <h3 class="section-title">الشوارع</h3>
     <div id="streetDrawerList"></div>
     <div class="drawer-credit">أطلس العارضة الأخضر — مبادرة وتوثيق: شهد الفيفي</div>
@@ -372,11 +534,13 @@ const AL_ARIDAH_CENTER=[17.0436,43.0819];
 
 let sites=[];
 let streets=[];
+let tanks=[];
 let draftPhotos=[];
 let tempTapMarker=null;
-let map,markersLayer,streetsLayer;
+let map,markersLayer,streetsLayer,tanksLayer;
 let layers={};
 let streetDrawing=false;
+let tankPlacementMode=false;
 let drawingStatus='';
 let drawingPoints=[];
 let drawingLine=null;
@@ -386,11 +550,12 @@ try{
  const saved=JSON.parse(localStorage.getItem(ATLAS_STORAGE_KEY)||'{}');
  sites=Array.isArray(saved.sites)?saved.sites:[];
  streets=Array.isArray(saved.streets)?saved.streets:[];
-}catch(e){sites=[];streets=[];}
+ tanks=Array.isArray(saved.tanks)?saved.tanks:[];
+}catch(e){sites=[];streets=[];tanks=[];}
 
 function saveToLocalBackup(){
  try{
-  localStorage.setItem(ATLAS_STORAGE_KEY,JSON.stringify({sites,streets}));
+  localStorage.setItem(ATLAS_STORAGE_KEY,JSON.stringify({sites,streets,tanks}));
  }catch(e){}
 }
 
@@ -428,9 +593,25 @@ function initCloudSync(){
    streets=cloudStreets;
    saveToLocalBackup();
    renderStreets();
+   updateStats();
    renderDrawerList();
   },(err)=>{
    console.error('Firestore streets error:',err);
+   document.getElementById('syncDot').classList.add('offline');
+  });
+
+  onSnapshot(collection(db,'tanks'),(snapshot)=>{
+   document.getElementById('syncDot').classList.remove('offline');
+   const cloudTanks=[];
+   snapshot.forEach(d=>cloudTanks.push({id:d.id,...d.data()}));
+   cloudTanks.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+   tanks=cloudTanks;
+   saveToLocalBackup();
+   renderTanks();
+   updateStats();
+   renderDrawerList();
+  },(err)=>{
+   console.error('Firestore tanks error:',err);
    document.getElementById('syncDot').classList.add('offline');
   });
  }catch(e){
@@ -485,6 +666,27 @@ async function deleteStreetFromCloud(id){
  }
 }
 
+async function syncTankToCloud(tank){
+ if(!db)return;
+ try{
+  await setDoc(doc(db,'tanks',String(tank.id)),{
+   ...tank,
+   updatedAt:Date.now()
+  });
+ }catch(e){
+  alert('تم حفظ الخزان محلياً، وتعذرت المزامنة السحابية: '+e.message);
+ }
+}
+
+async function deleteTankFromCloud(id){
+ if(!db)return;
+ try{
+  await deleteDoc(doc(db,'tanks',String(id)));
+ }catch(e){
+  console.error(e);
+ }
+}
+
 function initAtlasMap(){
  map=L.map('map',{center:AL_ARIDAH_CENTER,zoom:13,zoomControl:false});
 
@@ -503,6 +705,7 @@ function initAtlasMap(){
 
  markersLayer=L.layerGroup().addTo(map);
  streetsLayer=L.layerGroup().addTo(map);
+ tanksLayer=L.layerGroup().addTo(map);
 
  map.on('click',function(e){
   if(streetDrawing){
@@ -515,11 +718,18 @@ function initAtlasMap(){
    radius:8,color:'#0b2e1d',weight:3,
    fillColor:'#c89d3c',fillOpacity:.95
   }).addTo(map);
+
+  if(tankPlacementMode){
+   openTankForCoords(lat,lng);
+   return;
+  }
   openEntryForCoords(lat,lng);
  });
 
  renderMarkersAndStats();
  renderStreets();
+ renderTanks();
+ updateStats();
  initCloudSync();
 }
 
@@ -532,6 +742,159 @@ window.setMapLayer=function(type){
  document.getElementById('btnSat').classList.toggle('active',type==='sat');
  document.getElementById('btnStreet').classList.toggle('active',type==='street');
  setTimeout(()=>map.invalidateSize(),100);
+};
+
+/* تحديد مواقع الخزانات */
+window.toggleTankPlacementMode=function(){
+ if(streetDrawing)cancelStreetDrawing();
+ tankPlacementMode=!tankPlacementMode;
+ const btn=document.getElementById('tankModeBtn');
+ btn.classList.toggle('active-mode',tankPlacementMode);
+ document.getElementById('mapHint').textContent=tankPlacementMode
+  ?'وضع تحديد مواقع الخزانات: اضغط على الخريطة لوضع خزان جديد وإعطائه رقماً'
+  :'اضغط على أي نقطة في الخريطة لتسجيل موقع تشجير';
+};
+
+function getNextTankNumber(){
+ const nums=tanks.map(t=>parseInt(String(t.tankNumber||'').replace(/\D+/g,''),10)).filter(n=>!isNaN(n));
+ return nums.length?String(Math.max(...nums)+1):'1';
+}
+
+function populateTankSelect(selectedValue=''){
+ const select=document.getElementById('tankNumberSelect');
+ const input=document.getElementById('tankNumberInput');
+ const options=['<option value="">اختر من الخزانات المسجلة أو اكتب رقماً</option>'];
+ tanks.forEach(t=>{
+  const label=`خزان رقم ${t.tankNumber}${t.name?' — '+t.name:''}`;
+  const isSel=String(t.tankNumber)===String(selectedValue)?'selected':'';
+  options.push(`<option value="${escapeHTML(t.tankNumber)}" ${isSel}>${escapeHTML(label)}</option>`);
+ });
+ select.innerHTML=options.join('');
+ input.value=selectedValue||'';
+}
+
+window.syncTankNumberInput=function(){
+ const select=document.getElementById('tankNumberSelect');
+ const input=document.getElementById('tankNumberInput');
+ if(select.value){
+  input.value=select.value;
+ }
+};
+
+function openTankForCoords(lat,lng,existingTank=null){
+ document.getElementById('tankForm').reset();
+ if(existingTank){
+  document.getElementById('tankModalTitle').textContent='تعديل بيانات الخزان';
+  document.getElementById('tankId').value=existingTank.id;
+  document.getElementById('tankLat').value=existingTank.lat;
+  document.getElementById('tankLng').value=existingTank.lng;
+  document.getElementById('tankNumber').value=existingTank.tankNumber||'';
+  document.getElementById('tankName').value=existingTank.name||'';
+  document.getElementById('tankCapacity').value=existingTank.capacity||'';
+  document.getElementById('tankSource').value=existingTank.source||'';
+  document.getElementById('tankNotes').value=existingTank.notes||'';
+  lat=existingTank.lat;lng=existingTank.lng;
+ }else{
+  document.getElementById('tankModalTitle').textContent='تسجيل موقع خزان على الخريطة';
+  document.getElementById('tankId').value='';
+  document.getElementById('tankLat').value=lat;
+  document.getElementById('tankLng').value=lng;
+  document.getElementById('tankNumber').value=getNextTankNumber();
+ }
+ document.getElementById('tankCoordDisplay').textContent=
+  `إحداثيات الخزان: ${Number(lat).toFixed(6)} , ${Number(lng).toFixed(6)}`;
+ document.getElementById('tankModal').classList.add('open');
+}
+
+window.closeTankModal=function(){
+ document.getElementById('tankModal').classList.remove('open');
+ if(tempTapMarker){map.removeLayer(tempTapMarker);tempTapMarker=null;}
+};
+
+window.editExistingTank=function(id){
+ const target=tanks.find(t=>t.id===id);
+ if(!target)return;
+ closeDrawer();
+ openTankForCoords(target.lat,target.lng,target);
+};
+
+window.removeTank=async function(id){
+ if(!confirm('هل تريد حذف موقع هذا الخزان من الخريطة؟'))return;
+ tanks=tanks.filter(t=>t.id!==id);
+ saveToLocalBackup();
+ renderTanks();
+ updateStats();
+ renderDrawerList();
+ await deleteTankFromCloud(id);
+};
+
+window.saveTankFromMap=async function(e){
+ e.preventDefault();
+ const id=document.getElementById('tankId').value;
+ const lat=parseFloat(document.getElementById('tankLat').value);
+ const lng=parseFloat(document.getElementById('tankLng').value);
+
+ const tankEntry={
+  id:id||Date.now().toString(),
+  tankNumber:document.getElementById('tankNumber').value.trim(),
+  name:document.getElementById('tankName').value.trim(),
+  capacity:document.getElementById('tankCapacity').value.trim(),
+  source:document.getElementById('tankSource').value.trim(),
+  notes:document.getElementById('tankNotes').value.trim(),
+  author:'شهد الفيفي',
+  lat,lng
+ };
+
+ if(id)tanks=tanks.map(t=>t.id===id?tankEntry:t);
+ else tanks.unshift(tankEntry);
+
+ tankPlacementMode=false;
+ document.getElementById('tankModeBtn').classList.remove('active-mode');
+ document.getElementById('mapHint').textContent='اضغط على أي نقطة في الخريطة لتسجيل موقع تشجير';
+
+ saveToLocalBackup();
+ renderTanks();
+ updateStats();
+ renderDrawerList();
+ closeTankModal();
+ map.panTo([lat,lng]);
+ await syncTankToCloud(tankEntry);
+};
+
+function renderTanks(){
+ if(!tanksLayer)return;
+ tanksLayer.clearLayers();
+ tanks.forEach(tank=>{
+  if(typeof tank.lat!=='number'||typeof tank.lng!=='number')return;
+  const marker=L.circleMarker([tank.lat,tank.lng],{
+   radius:10,color:'#ffffff',weight:2.5,
+   fillColor:'#0f5c8a',fillOpacity:.95
+  });
+  marker.bindTooltip(`خزان #${escapeHTML(tank.tankNumber)}`,{permanent:false,direction:'top'});
+  const popup=`
+   <div class="popup-title">💧 خزان رقم: ${escapeHTML(tank.tankNumber)}</div>
+   ${tank.name?`<div><strong>الموقع:</strong> ${escapeHTML(tank.name)}</div>`:''}
+   ${tank.capacity?`<div><strong>السعة:</strong> ${escapeHTML(tank.capacity)}</div>`:''}
+   ${tank.source?`<div><strong>مصدر التغذية:</strong> ${escapeHTML(tank.source)}</div>`:''}
+   ${tank.notes?`<div><strong>ملاحظات:</strong> ${escapeHTML(tank.notes)}</div>`:''}
+   <div class="popup-btns">
+    <button class="btn-mini" onclick="editExistingTank('${tank.id}')">✏️ تعديل</button>
+    <button class="btn-mini danger" onclick="removeTank('${tank.id}')">🗑️ حذف</button>
+   </div>`;
+  marker.bindPopup(popup).addTo(tanksLayer);
+ });
+}
+
+window.focusOnTank=function(id){
+ const t=tanks.find(item=>item.id===id);
+ if(!t)return;
+ closeDrawer();
+ map.setView([t.lat,t.lng],16);
+ tanksLayer.eachLayer(layer=>{
+  if(layer.getLatLng&&layer.getLatLng().lat===t.lat&&layer.getLatLng().lng===t.lng){
+   layer.openPopup();
+  }
+ });
 };
 
 /* تسجيل المواقع */
@@ -550,6 +913,24 @@ function renderMarkersAndStats(){
    fillColor:color,fillOpacity:.95
   });
 
+  const extraLines=[];
+  if(site.irrigationType)extraLines.push(`<div><strong>نوع شبكة الري:</strong> ${escapeHTML(site.irrigationType)}</div>`);
+  if(site.networkLength!==undefined&&site.networkLength!=='')extraLines.push(`<div><strong>طول الشبكة:</strong> ${escapeHTML(site.networkLength)} م</div>`);
+  if(site.networkSize)extraLines.push(`<div><strong>حجم الشبكة:</strong> ${escapeHTML(site.networkSize)}</div>`);
+  if(site.waterRequirement)extraLines.push(`<div><strong>الاحتياج المائي:</strong> ${escapeHTML(site.waterRequirement)}</div>`);
+  if(site.waterSource)extraLines.push(`<div><strong>مصدر الماء:</strong> ${escapeHTML(site.waterSource)}</div>`);
+  if(site.tankNumber)extraLines.push(`<div><strong>رقم الخزان:</strong> ${escapeHTML(site.tankNumber)}</div>`);
+  if(site.basinSystem)extraLines.push(`<div><strong>نظام الأحواض:</strong> ${escapeHTML(site.basinSystem)}</div>`);
+  if(site.plantingSystem)extraLines.push(`<div><strong>نظام الزراعة:</strong> ${escapeHTML(site.plantingSystem)}</div>`);
+  if(site.treeHeights)extraLines.push(`<div><strong>أطوال الأشجار:</strong> ${escapeHTML(site.treeHeights)}</div>`);
+  if(site.treesIlluminated)extraLines.push(`<div><strong>الإضاءة:</strong> ${escapeHTML(site.treesIlluminated)}</div>`);
+  if(site.wateringSchedule)extraLines.push(`<div><strong>مواعيد الري:</strong> ${escapeHTML(site.wateringSchedule)}</div>`);
+  if(site.fertilizingSchedule)extraLines.push(`<div><strong>مواعيد التسميد:</strong> ${escapeHTML(site.fertilizingSchedule)}</div>`);
+
+  const photosHtml=(site.photos&&site.photos.length)
+   ?`<div class="popup-photos">${site.photos.map(src=>`<img src="${src}" alt="صورة الموقع">`).join('')}</div>`
+   :'';
+
   const popup=`
    <div class="popup-title">🌿 ${escapeHTML(site.name)}</div>
    <div><strong>الأنواع:</strong> ${escapeHTML(site.species||'')}</div>
@@ -557,7 +938,8 @@ function renderMarkersAndStats(){
    <div><strong>الحالة:</strong> ${escapeHTML(site.status||'')}</div>
    <div><strong>المُوثِّق:</strong> ${escapeHTML(site.author||'شهد الفيفي')}</div>
    ${site.notes?`<div><strong>ملاحظات:</strong> ${escapeHTML(site.notes)}</div>`:''}
-   ${site.photos&&site.photos.length?`<div>عدد الصور: ${site.photos.length}</div>`:''}
+   ${extraLines.length?`<div class="popup-subhead">البيانات الفنية والتشغيلية</div>${extraLines.join('')}`:''}
+   ${photosHtml}
    <div class="popup-btns">
     <button class="btn-mini" onclick="editExistingSite('${site.id}')">✏️ تعديل</button>
     <button class="btn-mini danger" onclick="removeSite('${site.id}')">🗑️ حذف</button>
@@ -574,12 +956,26 @@ function openEntryForCoords(lat,lng,existingSite=null){
   document.getElementById('siteId').value=existingSite.id;
   document.getElementById('siteLat').value=existingSite.lat;
   document.getElementById('siteLng').value=existingSite.lng;
-  document.getElementById('siteName').value=existingSite.name;
-  document.getElementById('siteSpecies').value=existingSite.species;
-  document.getElementById('siteTrees').value=existingSite.trees;
-  document.getElementById('siteStatus').value=existingSite.status;
+  document.getElementById('siteName').value=existingSite.name||'';
+  document.getElementById('siteSpecies').value=existingSite.species||'';
+  document.getElementById('siteTrees').value=existingSite.trees??0;
+  document.getElementById('siteStatus').value=existingSite.status||'مكتمل';
   document.getElementById('siteAuthor').value=existingSite.author||'شهد الفيفي';
   document.getElementById('siteNotes').value=existingSite.notes||'';
+
+  document.getElementById('irrigationType').value=existingSite.irrigationType||'';
+  document.getElementById('networkLength').value=existingSite.networkLength??'';
+  document.getElementById('networkSize').value=existingSite.networkSize||'';
+  document.getElementById('waterRequirement').value=existingSite.waterRequirement||'';
+  document.getElementById('waterSource').value=existingSite.waterSource||'';
+  populateTankSelect(existingSite.tankNumber||'');
+  document.getElementById('basinSystem').value=existingSite.basinSystem||'';
+  document.getElementById('plantingSystem').value=existingSite.plantingSystem||'';
+  document.getElementById('treeHeights').value=existingSite.treeHeights||'';
+  document.getElementById('treesIlluminated').value=existingSite.treesIlluminated||'';
+  document.getElementById('wateringSchedule').value=existingSite.wateringSchedule||'';
+  document.getElementById('fertilizingSchedule').value=existingSite.fertilizingSchedule||'';
+
   draftPhotos=[...(existingSite.photos||[])];
   lat=existingSite.lat;lng=existingSite.lng;
  }else{
@@ -588,6 +984,7 @@ function openEntryForCoords(lat,lng,existingSite=null){
   document.getElementById('siteLat').value=lat;
   document.getElementById('siteLng').value=lng;
   document.getElementById('siteAuthor').value='شهد الفيفي';
+  populateTankSelect('');
   draftPhotos=[];
  }
 
@@ -652,6 +1049,7 @@ window.saveSiteFromMap=async function(e){
  const id=document.getElementById('siteId').value;
  const lat=parseFloat(document.getElementById('siteLat').value);
  const lng=parseFloat(document.getElementById('siteLng').value);
+ const tankNum=(document.getElementById('tankNumberInput').value||document.getElementById('tankNumberSelect').value||'').trim();
 
  const entry={
   id:id||Date.now().toString(),
@@ -662,6 +1060,18 @@ window.saveSiteFromMap=async function(e){
   author:document.getElementById('siteAuthor').value.trim()||'شهد الفيفي',
   lat,lng,
   notes:document.getElementById('siteNotes').value.trim(),
+  irrigationType:document.getElementById('irrigationType').value.trim(),
+  networkLength:document.getElementById('networkLength').value.trim(),
+  networkSize:document.getElementById('networkSize').value.trim(),
+  waterRequirement:document.getElementById('waterRequirement').value.trim(),
+  waterSource:document.getElementById('waterSource').value.trim(),
+  tankNumber:tankNum,
+  basinSystem:document.getElementById('basinSystem').value.trim(),
+  plantingSystem:document.getElementById('plantingSystem').value.trim(),
+  treeHeights:document.getElementById('treeHeights').value.trim(),
+  treesIlluminated:document.getElementById('treesIlluminated').value.trim(),
+  wateringSchedule:document.getElementById('wateringSchedule').value.trim(),
+  fertilizingSchedule:document.getElementById('fertilizingSchedule').value.trim(),
   photos:draftPhotos
  };
 
@@ -670,6 +1080,7 @@ window.saveSiteFromMap=async function(e){
 
  saveToLocalBackup();
  renderMarkersAndStats();
+ renderDrawerList();
  closeEntryModal();
  map.panTo([lat,lng]);
  await syncSiteToCloud(entry);
@@ -678,6 +1089,10 @@ window.saveSiteFromMap=async function(e){
 /* رسم الشوارع */
 window.startStreetDrawing=function(status){
  if(streetDrawing)return;
+ if(tankPlacementMode){
+  tankPlacementMode=false;
+  document.getElementById('tankModeBtn').classList.remove('active-mode');
+ }
  streetDrawing=true;
  drawingStatus=status;
  drawingPoints=[];
@@ -777,12 +1192,14 @@ window.removeStreet=async function(id){
  streets=streets.filter(s=>s.id!==id);
  saveToLocalBackup();
  renderStreets();
+ updateStats();
  renderDrawerList();
  await deleteStreetFromCloud(id);
 };
 
 function updateStats(){
  document.getElementById('countStreets').textContent=streets.length;
+ document.getElementById('countTanks').textContent=tanks.length;
 }
 
 /* تحديد الموقع الحالي */
@@ -794,11 +1211,12 @@ window.addAtMyLocation=function(){
  navigator.geolocation.getCurrentPosition(pos=>{
   const lat=pos.coords.latitude,lng=pos.coords.longitude;
   map.setView([lat,lng],16);
-  openEntryForCoords(lat,lng);
+  if(tankPlacementMode)openTankForCoords(lat,lng);
+  else openEntryForCoords(lat,lng);
  },()=>alert('تعذر الوصول إلى موقعك الحالي. تأكد من تفعيل الموقع للمتصفح.'));
 };
 
-/* سجل المواقع والشوارع */
+/* سجل المواقع والخزانات والشوارع */
 window.openDrawer=function(){
  renderDrawerList();
  document.getElementById('sitesDrawer').classList.add('open');
@@ -814,7 +1232,8 @@ window.renderDrawerList=function(){
  const siteList=sites.filter(s=>
   (s.name||'').toLowerCase().includes(q)||
   (s.species||'').toLowerCase().includes(q)||
-  (s.author||'').toLowerCase().includes(q)
+  (s.author||'').toLowerCase().includes(q)||
+  String(s.tankNumber||'').toLowerCase().includes(q)
  );
  const siteBox=document.getElementById('drawerList');
 
@@ -822,7 +1241,7 @@ window.renderDrawerList=function(){
   <div class="site-item">
    <div>
     <h3>${escapeHTML(s.name)}</h3>
-    <p>${escapeHTML(s.species||'')} • ${Number(s.trees||0)} شجرة • ${escapeHTML(s.status||'')} • بواسطة ${escapeHTML(s.author||'شهد الفيفي')}</p>
+    <p>${escapeHTML(s.species||'')} • ${Number(s.trees||0)} شجرة • ${escapeHTML(s.status||'')}${s.tankNumber?` • خزان #${escapeHTML(s.tankNumber)}`:''} • بواسطة ${escapeHTML(s.author||'شهد الفيفي')}</p>
    </div>
    <div class="site-item-btns">
     <button class="btn-mini" onclick="focusOnSite('${s.id}')">📍 عرض</button>
@@ -830,6 +1249,27 @@ window.renderDrawerList=function(){
    </div>
   </div>
  `).join(''):'<p style="text-align:center;color:#556b5f">لا توجد مواقع مطابقة.</p>';
+
+ const tankList=tanks.filter(t=>
+  String(t.tankNumber||'').toLowerCase().includes(q)||
+  (t.name||'').toLowerCase().includes(q)||
+  (t.source||'').toLowerCase().includes(q)
+ );
+ const tankBox=document.getElementById('tankDrawerList');
+
+ tankBox.innerHTML=tankList.length?tankList.map(t=>`
+  <div class="site-item">
+   <div>
+    <h3>💧 خزان رقم ${escapeHTML(t.tankNumber)}${t.name?' — '+escapeHTML(t.name):''}</h3>
+    <p>${t.capacity?`السعة: ${escapeHTML(t.capacity)} • `:''}${t.source?`المصدر: ${escapeHTML(t.source)}`:'موقع خزان مسجل'}</p>
+   </div>
+   <div class="site-item-btns">
+    <button class="btn-mini" onclick="focusOnTank('${t.id}')">📍 عرض</button>
+    <button class="btn-mini" onclick="editExistingTank('${t.id}')">✏️</button>
+    <button class="btn-mini danger" onclick="removeTank('${t.id}')">🗑️</button>
+   </div>
+  </div>
+ `).join(''):'<p style="text-align:center;color:#556b5f">لا توجد خزانات مسجلة.</p>';
 
  const streetList=streets.filter(s=>
   (s.name||'').toLowerCase().includes(q)||
@@ -871,7 +1311,7 @@ window.saveMapAtlas=function(){
   exportedAt:new Date().toISOString(),
   center:map.getCenter(),
   zoom:map.getZoom(),
-  sites,streets
+  sites,streets,tanks
  };
 
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
@@ -893,12 +1333,14 @@ window.importMapAtlas=function(e){
    const parsed=JSON.parse(ev.target.result);
    let importedSites=[];
    let importedStreets=[];
+   let importedTanks=[];
 
    if(Array.isArray(parsed)){
     importedSites=parsed;
    }else if(parsed&&Array.isArray(parsed.sites)){
     importedSites=parsed.sites;
     importedStreets=Array.isArray(parsed.streets)?parsed.streets:[];
+    importedTanks=Array.isArray(parsed.tanks)?parsed.tanks:[];
    }else{
     alert('ملف الخريطة غير متوافق.');
     return;
@@ -906,13 +1348,17 @@ window.importMapAtlas=function(e){
 
    sites=importedSites;
    streets=importedStreets;
+   tanks=importedTanks;
    saveToLocalBackup();
    renderMarkersAndStats();
    renderStreets();
+   renderTanks();
+   updateStats();
    renderDrawerList();
 
    for(const s of sites){ await syncSiteToCloud(s); }
    for(const st of streets){ await syncStreetToCloud(st); }
+   for(const tk of tanks){ await syncTankToCloud(tk); }
 
    if(parsed.center&&parsed.zoom){
     map.setView([parsed.center.lat,parsed.center.lng],parsed.zoom);
