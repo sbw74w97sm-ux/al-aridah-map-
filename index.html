@@ -72,23 +72,24 @@ white-space:nowrap
 
 /* أزرار الخرائط */
 .layer-switcher{
-position:fixed;top:calc(env(safe-area-inset-top) + 64px);
+position:fixed;top:calc(env(safe-area-inset-top) + 60px);
 right:10px;left:10px;z-index:880;
 background:var(--surface);border:1px solid var(--border);
-border-radius:15px;padding:5px;display:flex;
-justify-content:center;gap:4px;box-shadow:var(--shadow);
-flex-wrap:wrap
+border-radius:14px;padding:4px;display:flex;
+justify-content:flex-start;gap:4px;box-shadow:var(--shadow);
+overflow-x:auto;flex-wrap:nowrap
 }
 .layer-btn{
 border:0;background:transparent;color:var(--muted);
-font-family:inherit;font-size:.7rem;font-weight:800;
-padding:6px 9px;border-radius:10px;cursor:pointer
+font-family:inherit;font-size:.68rem;font-weight:800;
+padding:5px 8px;border-radius:9px;cursor:pointer;
+white-space:nowrap;flex-shrink:0
 }
 .layer-btn.active{background:var(--forest);color:white}
 
 /* أدوات الرسم والخزانات والآبار والمخططات */
 .street-tools{
-position:fixed;top:calc(env(safe-area-inset-top) + 112px);
+position:fixed;top:calc(env(safe-area-inset-top) + 100px);
 right:10px;left:10px;z-index:870;
 display:flex;justify-content:center;gap:4px;flex-wrap:wrap;
 pointer-events:none
@@ -96,9 +97,9 @@ pointer-events:none
 .street-tools button{pointer-events:auto}
 .street-btn{
 border:1px solid var(--border);background:var(--surface);
-color:var(--forest-deep);border-radius:10px;padding:6px 8px;
-font-family:inherit;font-size:.69rem;font-weight:800;
-box-shadow:var(--shadow);cursor:pointer
+color:var(--forest-deep);border-radius:10px;padding:5px 8px;
+font-family:inherit;font-size:.67rem;font-weight:800;
+box-shadow:var(--shadow);cursor:pointer;white-space:nowrap
 }
 .street-btn.green{background:#134e32;color:white}
 .street-btn.red{background:#a83232;color:white}
@@ -112,10 +113,10 @@ box-shadow:var(--shadow);cursor:pointer
 
 /* شريط الفلترة */
 .filter-bar{
-position:fixed;top:calc(env(safe-area-inset-top) + 178px);
+position:fixed;top:calc(env(safe-area-inset-top) + 162px);
 right:10px;left:10px;z-index:865;
 background:var(--surface);border:1px solid var(--border);
-border-radius:13px;padding:4px 6px;display:flex;
+border-radius:12px;padding:4px 6px;display:flex;
 align-items:center;gap:4px;overflow-x:auto;
 box-shadow:var(--shadow)
 }
@@ -381,7 +382,7 @@ max-height:280px;overflow-y:auto
   </div>
 </div>
 
-<!-- نموذج الموقع (البيانات الأولى + البيانات الفنية المطلوبة ورقم الخزان تحت) -->
+<!-- نموذج الموقع -->
 <div class="modal" id="entryModal">
   <div class="modal-card">
     <div class="modal-top">
@@ -535,7 +536,7 @@ max-height:280px;overflow-y:auto
   </div>
 </div>
 
-<!-- نموذج تسجيل وتعديل الخزان (مع نوع الخزان خرساني أو فايبر وسعته) -->
+<!-- نموذج تسجيل وتعديل الخزان -->
 <div class="modal" id="tankModal">
   <div class="modal-card">
     <div class="modal-top">
@@ -706,9 +707,9 @@ let tempTapMarker=null;
 let map,markersLayer,streetsLayer,tanksLayer,wellsLayer,irrigationLayer,plantingLayer;
 let layers={};
 let lineDrawing=false;
-let drawingKind=''; // 'street' | 'irrigation' | 'planting'
+let drawingKind='';
 let drawingStatus='';
-let placementMode=null; // null | 'tank' | 'well'
+let placementMode=null;
 let drawingPoints=[];
 let drawingLine=null;
 let db=null;
@@ -949,7 +950,6 @@ window.toggleLegend=function(){
  document.getElementById('legendBox').classList.toggle('open');
 };
 
-/* الفلترة */
 window.setViewFilter=function(filterKey){
  activeViewFilter=filterKey;
  document.querySelectorAll('.filter-chip').forEach(btn=>{
@@ -981,7 +981,6 @@ function siteMatchesIrrigationFilter(site){
  return true;
 }
 
-/* وضع تحديد الخزانات والآبار */
 window.togglePlacementMode=function(mode){
  if(lineDrawing)cancelLineDrawing();
  placementMode=(placementMode===mode)?null:mode;
@@ -1022,7 +1021,6 @@ window.syncTankNumberInput=function(){
  if(select.value)input.value=select.value;
 };
 
-/* الخزانات */
 function openTankForCoords(lat,lng,existingTank=null){
  document.getElementById('tankForm').reset();
  if(existingTank){
@@ -1139,7 +1137,6 @@ window.focusOnTank=function(id){
  map.setView([t.lat,t.lng],17);
 };
 
-/* الآبار */
 function openWellForCoords(lat,lng,existingWell=null){
  document.getElementById('wellForm').reset();
  if(existingWell){
@@ -1251,7 +1248,6 @@ window.focusOnWell=function(id){
  map.setView([w.lat,w.lng],17);
 };
 
-/* تسجيل المواقع */
 function renderMarkersAndStats(){
  document.getElementById('countSites').textContent=sites.length;
  document.getElementById('countTrees').textContent=sites.reduce((a,s)=>a+Number(s.trees||0),0);
@@ -1440,7 +1436,6 @@ window.saveSiteFromMap=async function(e){
  await syncDocToCollection('sites',entry);
 };
 
-/* رسم الشوارع ومخططات الري والزراعة */
 window.startLineDrawing=function(kind,status){
  if(lineDrawing)return;
  placementMode=null;
@@ -1615,7 +1610,6 @@ function updateStats(){
  document.getElementById('countWells').textContent=wells.length;
 }
 
-/* تحديد الموقع الحالي */
 window.addAtMyLocation=function(){
  if(!navigator.geolocation){
   alert('المتصفح لا يدعم تحديد الموقع الجغرافي.');
@@ -1630,7 +1624,6 @@ window.addAtMyLocation=function(){
  },()=>alert('تعذر الوصول إلى موقعك الحالي. تأكد من تفعيل الموقع للمتصفح.'));
 };
 
-/* السجل */
 window.openDrawer=function(){
  renderDrawerList();
  document.getElementById('sitesDrawer').classList.add('open');
@@ -1747,7 +1740,6 @@ window.focusOnSite=function(id){
  });
 };
 
-/* تصدير واستعادة نسخة الأطلس */
 window.saveMapAtlas=function(){
  const payload={
   atlasName:'أطلس العارضة الأخضر',
