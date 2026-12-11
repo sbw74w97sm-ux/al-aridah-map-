@@ -205,12 +205,12 @@ z-index:1500;align-items:flex-end;justify-content:center
 .drawer.open,.modal.open{display:flex}
 .drawer-box,.modal-card{
 background:var(--surface);width:100%;max-width:640px;
-max-height:86%;overflow-y:auto;
+max-height:88%;overflow-y:auto;
 border-radius:25px 25px 0 0;
 padding:17px 15px calc(env(safe-area-inset-bottom) + 20px);
 box-shadow:var(--shadow)
 }
-.modal-card{max-width:580px;border-top:3px solid var(--gold)}
+.modal-card{max-width:600px;border-top:3px solid var(--gold)}
 .drawer-head,.modal-top{
 display:flex;justify-content:space-between;align-items:center;
 margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border)
@@ -226,7 +226,7 @@ font-size:1rem;cursor:pointer
 .search-box,.field input,.field select,.field textarea{
 width:100%;padding:10px 12px;border-radius:12px;
 border:1px solid var(--border);background:var(--surface-muted);
-font-family:inherit;font-size:15px;color:var(--text)
+font-family:inherit;font-size:14px;color:var(--text)
 }
 .search-box{margin-bottom:10px}
 .field{margin-bottom:10px}
@@ -239,6 +239,56 @@ margin-bottom:4px;color:var(--forest-deep)
 background:#eef6f1;border-inline-start:4px solid var(--forest);
 color:var(--forest-deep);font-size:.82rem;font-weight:800;
 padding:7px 10px;border-radius:8px;margin:12px 0 8px
+}
+.calc-summary-pill{
+background:#fbf6e8;border:1px dashed rgba(200,157,60,.75);
+color:#5e4206;border-radius:10px;padding:7px 10px;
+font-size:.76rem;font-weight:800;margin-bottom:10px;
+display:flex;justify-content:space-between;align-items:center
+}
+.plant-group-card{
+border:1px solid var(--border);background:#ffffff;
+border-radius:14px;padding:10px;margin-bottom:10px
+}
+.plant-group-header{
+display:flex;justify-content:space-between;align-items:center;
+gap:8px;margin-bottom:8px
+}
+.plant-group-title{
+font-size:.84rem;font-weight:800;color:var(--forest-deep)
+}
+.btn-add-variety{
+background:#eef6f1;color:var(--forest-deep);
+border:1px solid rgba(19,78,50,.28);border-radius:9px;
+padding:5px 9px;font-family:inherit;font-size:.73rem;
+font-weight:800;cursor:pointer;white-space:nowrap
+}
+.variety-row{
+background:var(--surface-muted);border:1px solid var(--border);
+border-radius:11px;padding:8px;margin-bottom:7px;
+position:relative
+}
+.variety-row-top{
+display:flex;gap:6px;align-items:center;margin-bottom:6px
+}
+.variety-row-top input{
+background:#fff;padding:8px 10px;font-size:14px
+}
+.variety-row-bottom{
+display:flex;gap:8px;align-items:center
+}
+.variety-row-bottom label{
+font-size:.73rem;font-weight:700;color:var(--muted);white-space:nowrap;margin:0
+}
+.variety-row-bottom input{
+background:#fff;padding:7px 10px;font-size:14px
+}
+.btn-remove-variety{
+background:#fff1f1;color:var(--danger);border:1px solid rgba(198,40,40,.25);
+border-radius:8px;width:30px;height:32px;cursor:pointer;font-weight:800;flex-shrink:0
+}
+.group-subtotal{
+font-size:.73rem;font-weight:700;color:var(--muted);text-align:left
 }
 .coord-pill{
 background:#fbf6e8;border:1px solid rgba(200,157,60,.45);
@@ -280,10 +330,11 @@ margin-top:16px;padding-top:10px;border-top:1px solid var(--border);font-weight:
 .leaflet-popup-content{
 font-family:'Tajawal',sans-serif!important;
 line-height:1.55!important;
-max-height:280px;overflow-y:auto
+max-height:300px;overflow-y:auto
 }
 .popup-title{font-weight:800;color:var(--forest-deep);font-size:.95rem;margin-bottom:4px}
 .popup-subhead{font-weight:800;color:var(--forest);font-size:.82rem;margin:7px 0 3px;border-top:1px dashed var(--border);padding-top:5px}
+.popup-cat-list{margin:3px 0 5px;padding-right:14px;font-size:.78rem}
 .popup-btns{display:flex;gap:5px;margin-top:8px}
 @media(max-width:420px){
 .brand-title{font-size:.78rem}
@@ -367,7 +418,7 @@ max-height:280px;overflow-y:auto
   <div class="dock-stats">
     <div class="dock-stat"><strong id="countSites">0</strong><span>مواقع</span></div>
     <div class="dock-divider"></div>
-    <div class="dock-stat"><strong id="countTrees">0</strong><span>شجرة</span></div>
+    <div class="dock-stat"><strong id="countTrees">0</strong><span>نبات</span></div>
     <div class="dock-divider"></div>
     <div class="dock-stat"><strong id="countStreets">0</strong><span>شوارع</span></div>
     <div class="dock-divider"></div>
@@ -382,11 +433,50 @@ max-height:280px;overflow-y:auto
   </div>
 </div>
 
+<!-- قائمة اقتراحات الأصناف الشائعة لتسهيل الإدخال -->
+<datalist id="palmsOptions">
+  <option value="نخيل بلدي / تمر">
+  <option value="نخيل واشنطونيا">
+  <option value="نخيل ملوكي">
+  <option value="نخيل سيكس">
+</datalist>
+<datalist id="treesOptions">
+  <option value="فيكس نتدا">
+  <option value="تبوبيا صفراء">
+  <option value="بونسيانا حمراء">
+  <option value="لبخ">
+  <option value="نيم">
+  <option value="أكاسيا جلوكا">
+  <option value="أشوكا">
+  <option value="ياسمين هندي">
+</datalist>
+<datalist id="shrubsOptions">
+  <option value="جهنمية">
+  <option value="كف مريم">
+  <option value="تيكوما صفراء">
+  <option value="كركديه أصفر">
+  <option value="وايتكس">
+  <option value="حلفا">
+</datalist>
+<datalist id="groundcoversOptions">
+  <option value="أرسين أحمر">
+  <option value="انتيرا حمراء">
+  <option value="نجيل / مسطح أخضر">
+  <option value="ويديليا">
+  <option value="ايبوميا">
+</datalist>
+<datalist id="flowersOptions">
+  <option value="بفتات (فنكا)">
+  <option value="بتونيا">
+  <option value="قطيفة (ماريجولد)">
+  <option value="زينيا">
+</datalist>
+
 <!-- نموذج الموقع -->
 <div class="modal" id="entryModal">
   <div class="modal-card">
     <div class="modal-top">
-      <h2 id="entryTitle">تسجيل موقع تشجير على الخريطة</h2>
+      <h2 id="entryTitle">تسجيل موقع / طريق تشجير على الخريطة</h2>
       <button class="close-btn" onclick="closeEntryModal()">✕</button>
     </div>
     <div class="coord-pill" id="coordDisplay">الإحداثيات</div>
@@ -396,22 +486,12 @@ max-height:280px;overflow-y:auto
       <input type="hidden" id="siteLat">
       <input type="hidden" id="siteLng">
 
-      <div class="form-section-banner">البيانات الأساسية للموقع</div>
-
-      <div class="field">
-        <label>اسم الموقع *</label>
-        <input id="siteName" required placeholder="مثال: مطل العارضة">
-      </div>
-
-      <div class="field">
-        <label>الأنواع النباتية *</label>
-        <input id="siteSpecies" required placeholder="مثال: بونسيانا، تبوبيا، فيكس">
-      </div>
+      <div class="form-section-banner">البيانات الأساسية للموقع / الطريق</div>
 
       <div class="two-cols">
         <div class="field">
-          <label>عدد الأشجار *</label>
-          <input type="number" id="siteTrees" required min="0" placeholder="120">
+          <label>اسم الموقع / الطريق *</label>
+          <input id="siteName" required placeholder="مثال: طريق العارضة الرئيسي / مطل العارضة">
         </div>
         <div class="field">
           <label>حالة الموقع</label>
@@ -423,14 +503,89 @@ max-height:280px;overflow-y:auto
         </div>
       </div>
 
-      <div class="field">
-        <label>اسم المُوثِّق / المشارك</label>
-        <input id="siteAuthor" placeholder="شهد الفيفي" value="شهد الفيفي">
-      </div>
+      <div class="form-section-banner">نظام الأحواض ومساحاتها</div>
 
       <div class="field">
-        <label>ملاحظات ميدانية</label>
-        <textarea id="siteNotes" rows="2" placeholder="الري، التربة، المسافات، أو تفاصيل إضافية"></textarea>
+        <label>نوع الحوض (٣ أنواع)</label>
+        <select id="basinSystem">
+          <option value="">غير محدد</option>
+          <option value="أحواض مفتوحة بطول الطريق">أحواض مفتوحة بطول الطريق</option>
+          <option value="أحواض مستطيلة">أحواض مستطيلة</option>
+          <option value="أحواض مربعة">أحواض مربعة</option>
+        </select>
+      </div>
+
+      <div class="two-cols">
+        <div class="field">
+          <label>مساحة الحوض الواحد (م²)</label>
+          <input type="number" id="basinArea" min="0" step="0.01" placeholder="مثال: 4.5" oninput="recalculateAtlasTotals()">
+        </div>
+        <div class="field">
+          <label>إجمالي عدد الأحواض للطريق</label>
+          <input type="number" id="totalBasins" min="0" step="1" placeholder="مثال: 85" oninput="recalculateAtlasTotals()">
+        </div>
+      </div>
+
+      <div class="calc-summary-pill">
+        <span>إجمالي مساحة الأحواض للطريق:</span>
+        <strong id="totalBasinAreaDisplay">0 م²</strong>
+      </div>
+
+      <div class="form-section-banner">أنواع الزراعة للطريق والأعداد لكل صنف</div>
+
+      <!-- ١. النخيل -->
+      <div class="plant-group-card">
+        <div class="plant-group-header">
+          <span class="plant-group-title">🌴 نوع النخيل</span>
+          <button type="button" class="btn-add-variety" onclick="addPlantVarietyRow('palms')">+ إضافة صنف نخيل</button>
+        </div>
+        <div id="list_palms"></div>
+        <div class="group-subtotal">إجمالي النخيل: <strong id="sum_palms">0</strong></div>
+      </div>
+
+      <!-- ٢. الأشجار -->
+      <div class="plant-group-card">
+        <div class="plant-group-header">
+          <span class="plant-group-title">🌳 نوع الأشجار</span>
+          <button type="button" class="btn-add-variety" onclick="addPlantVarietyRow('trees')">+ إضافة صنف أشجار</button>
+        </div>
+        <div id="list_trees"></div>
+        <div class="group-subtotal">إجمالي الأشجار: <strong id="sum_trees">0</strong></div>
+      </div>
+
+      <!-- ٣. الشجيرات -->
+      <div class="plant-group-card">
+        <div class="plant-group-header">
+          <span class="plant-group-title">🌿 نوع الشجيرات</span>
+          <button type="button" class="btn-add-variety" onclick="addPlantVarietyRow('shrubs')">+ إضافة صنف شجيرات</button>
+        </div>
+        <div id="list_shrubs"></div>
+        <div class="group-subtotal">إجمالي الشجيرات: <strong id="sum_shrubs">0</strong></div>
+      </div>
+
+      <!-- ٤. مغطيات التربة -->
+      <div class="plant-group-card">
+        <div class="plant-group-header">
+          <span class="plant-group-title">🌱 نوع مغطيات التربة</span>
+          <button type="button" class="btn-add-variety" onclick="addPlantVarietyRow('groundcovers')">+ إضافة صنف مغطيات</button>
+        </div>
+        <div id="list_groundcovers"></div>
+        <div class="group-subtotal">إجمالي مغطيات التربة: <strong id="sum_groundcovers">0</strong></div>
+      </div>
+
+      <!-- ٥. الزهور -->
+      <div class="plant-group-card">
+        <div class="plant-group-header">
+          <span class="plant-group-title">🌸 نوع الزهور</span>
+          <button type="button" class="btn-add-variety" onclick="addPlantVarietyRow('flowers')">+ إضافة صنف زهور</button>
+        </div>
+        <div id="list_flowers"></div>
+        <div class="group-subtotal">إجمالي الزهور: <strong id="sum_flowers">0</strong></div>
+      </div>
+
+      <div class="calc-summary-pill">
+        <span>المجموع الكلي لجميع المزروعات في الموقع / الطريق:</span>
+        <strong id="grandTotalPlantsDisplay">0</strong>
       </div>
 
       <div class="form-section-banner">البيانات الفنية والري والتشغيل</div>
@@ -489,20 +644,16 @@ max-height:280px;overflow-y:auto
 
       <div class="two-cols">
         <div class="field">
-          <label>نظام الأحواض</label>
-          <input id="basinSystem" placeholder="مثال: أحواض منفصلة أو طولية أو غائرة">
-        </div>
-        <div class="field">
           <label>نظام الزراعة</label>
           <input id="plantingSystem" placeholder="مثال: صفوف منتظمة أو مجموعات">
         </div>
-      </div>
-
-      <div class="two-cols">
         <div class="field">
           <label>أطوال الأشجار</label>
           <input id="treeHeights" placeholder="مثال: 1.5 - 3 متر">
         </div>
+      </div>
+
+      <div class="two-cols">
         <div class="field">
           <label>الأشجار مضاءة من عدمه</label>
           <select id="treesIlluminated">
@@ -511,6 +662,10 @@ max-height:280px;overflow-y:auto
             <option value="غير مضاءة">غير مضاءة</option>
             <option value="إضاءة جزئية">إضاءة جزئية</option>
           </select>
+        </div>
+        <div class="field">
+          <label>اسم المُوثِّق / المشارك</label>
+          <input id="siteAuthor" placeholder="شهد الفيفي" value="شهد الفيفي">
         </div>
       </div>
 
@@ -523,6 +678,11 @@ max-height:280px;overflow-y:auto
           <label>مواعيد التسميد</label>
           <input id="fertilizingSchedule" placeholder="مثال: شهرياً أو كل 45 يوماً">
         </div>
+      </div>
+
+      <div class="field">
+        <label>ملاحظات ميدانية</label>
+        <textarea id="siteNotes" rows="2" placeholder="التربة، المسافات، أو تفاصيل إضافية"></textarea>
       </div>
 
       <div class="field">
@@ -647,9 +807,9 @@ max-height:280px;overflow-y:auto
       <h2>سجل أطلس العارضة الأخضر</h2>
       <button class="close-btn" onclick="closeDrawer()">✕</button>
     </div>
-    <input type="search" class="search-box" id="drawerSearch" placeholder="ابحث باسم الموقع أو الشارع أو رقم الخزان أو البئر..." oninput="renderDrawerList()">
+    <input type="search" class="search-box" id="drawerSearch" placeholder="ابحث باسم الموقع أو الصنف أو الشارع أو رقم الخزان..." oninput="renderDrawerList()">
 
-    <h3 class="section-title">مواقع التشجير</h3>
+    <h3 class="section-title">مواقع وطرق التشجير</h3>
     <div id="drawerList"></div>
 
     <h3 class="section-title">مواقع الخزانات</h3>
@@ -691,6 +851,14 @@ const firebaseConfig = {
 
 const ATLAS_STORAGE_KEY='al_aridah_green_atlas_v2';
 const AL_ARIDAH_CENTER=[17.0436,43.0819];
+
+const PLANT_CATEGORIES=[
+ {key:'palms',label:'نوع النخيل',datalist:'palmsOptions',placeholder:'اسم صنف النخيل (مثال: واشنطونيا)'},
+ {key:'trees',label:'نوع الأشجار',datalist:'treesOptions',placeholder:'اسم صنف الشجرة (مثال: تبوبيا صفراء)'},
+ {key:'shrubs',label:'نوع الشجيرات',datalist:'shrubsOptions',placeholder:'اسم صنف الشجيرة (مثال: جهنمية)'},
+ {key:'groundcovers',label:'نوع مغطيات التربة',datalist:'groundcoversOptions',placeholder:'اسم صنف مغطي التربة (مثال: أرسين أحمر)'},
+ {key:'flowers',label:'نوع الزهور',datalist:'flowersOptions',placeholder:'اسم صنف الزهور (مثال: بتونيا)'}
+];
 
 let sites=[];
 let streets=[];
@@ -740,6 +908,63 @@ function parsePointsField(pts){
   try{const p=JSON.parse(pts);return Array.isArray(p)?p:[];}catch(e){return [];}
  }
  return [];
+}
+
+function parsePlantBreakdown(raw){
+ if(!raw)return null;
+ if(typeof raw==='object'&&!Array.isArray(raw))return raw;
+ if(typeof raw==='string'){
+  try{
+   const parsed=JSON.parse(raw);
+   if(parsed&&typeof parsed==='object'&&!Array.isArray(parsed))return parsed;
+  }catch(e){}
+ }
+ return null;
+}
+
+function getSitePlantBreakdown(site){
+ const parsed=parsePlantBreakdown(site.plantBreakdown);
+ if(parsed){
+  return {
+   palms:Array.isArray(parsed.palms)?parsed.palms:[],
+   trees:Array.isArray(parsed.trees)?parsed.trees:[],
+   shrubs:Array.isArray(parsed.shrubs)?parsed.shrubs:[],
+   groundcovers:Array.isArray(parsed.groundcovers)?parsed.groundcovers:[],
+   flowers:Array.isArray(parsed.flowers)?parsed.flowers:[]
+  };
+ }
+ // توافق مع المواقع المسجلة سابقاً بحقل species و trees فقط
+ if(site.species || Number(site.trees||0)>0){
+  return {
+   palms:[],
+   trees:site.species?[{name:site.species,count:Number(site.trees||0)}]:[],
+   shrubs:[],
+   groundcovers:[],
+   flowers:[]
+  };
+ }
+ return {palms:[],trees:[],shrubs:[],groundcovers:[],flowers:[]};
+}
+
+function getSiteTotalPlants(site){
+ const bd=getSitePlantBreakdown(site);
+ let total=0;
+ PLANT_CATEGORIES.forEach(cat=>{
+  (bd[cat.key]||[]).forEach(item=>{
+   total+=Number(item.count||0);
+  });
+ });
+ return total>0?total:Number(site.trees||0);
+}
+
+function buildSpeciesSummaryText(breakdown){
+ const names=[];
+ PLANT_CATEGORIES.forEach(cat=>{
+  (breakdown[cat.key]||[]).forEach(item=>{
+   if(item.name)names.push(item.name);
+  });
+ });
+ return names.join('، ');
 }
 
 function initCloudSync(){
@@ -1021,6 +1246,93 @@ window.syncTankNumberInput=function(){
  if(select.value)input.value=select.value;
 };
 
+/* إدارة صفوف الأصناف داخل نموذج التشجير */
+window.addPlantVarietyRow=function(catKey, initialName='', initialCount=''){
+ const cat=PLANT_CATEGORIES.find(c=>c.key===catKey);
+ const container=document.getElementById(`list_${catKey}`);
+ if(!cat||!container)return;
+
+ const row=document.createElement('div');
+ row.className='variety-row';
+ row.innerHTML=`
+  <div class="variety-row-top">
+    <input type="text" class="var-name" list="${cat.datalist}" placeholder="${cat.placeholder}" value="${escapeHTML(initialName)}">
+    <button type="button" class="btn-remove-variety" title="حذف الصنف" onclick="removePlantVarietyRow(this)">✕</button>
+  </div>
+  <div class="variety-row-bottom">
+    <label>العدد لهذا الصنف:</label>
+    <input type="number" class="var-count" min="0" step="1" placeholder="0" value="${initialCount!==''&&initialCount!==undefined?Number(initialCount):''}" oninput="recalculateAtlasTotals()">
+  </div>
+ `;
+ container.appendChild(row);
+ recalculateAtlasTotals();
+};
+
+window.removePlantVarietyRow=function(btn){
+ const row=btn.closest('.variety-row');
+ if(row)row.remove();
+ recalculateAtlasTotals();
+};
+
+window.recalculateAtlasTotals=function(){
+ // حساب إجمالي مساحة الأحواض
+ const area=parseFloat(document.getElementById('basinArea').value||'0');
+ const count=parseInt(document.getElementById('totalBasins').value||'0',10);
+ const totalArea=(!isNaN(area)&&!isNaN(count)&&area>0&&count>0)?(area*count):0;
+ const formattedArea=Number.isInteger(totalArea)?totalArea:totalArea.toFixed(2);
+ document.getElementById('totalBasinAreaDisplay').textContent=`${formattedArea} م²`;
+
+ // حساب مجموع كل فئة نباتية والمجموع الكلي
+ let grandTotal=0;
+ PLANT_CATEGORIES.forEach(cat=>{
+  const container=document.getElementById(`list_${cat.key}`);
+  let catSum=0;
+  if(container){
+   container.querySelectorAll('.var-count').forEach(inp=>{
+    const val=parseInt(inp.value||'0',10);
+    if(!isNaN(val)&&val>0)catSum+=val;
+   });
+  }
+  const sumEl=document.getElementById(`sum_${cat.key}`);
+  if(sumEl)sumEl.textContent=catSum;
+  grandTotal+=catSum;
+ });
+ document.getElementById('grandTotalPlantsDisplay').textContent=grandTotal;
+};
+
+function collectPlantBreakdownFromForm(){
+ const breakdown={};
+ PLANT_CATEGORIES.forEach(cat=>{
+  const container=document.getElementById(`list_${cat.key}`);
+  const items=[];
+  if(container){
+   container.querySelectorAll('.variety-row').forEach(row=>{
+    const name=(row.querySelector('.var-name')?.value||'').trim();
+    const countVal=parseInt(row.querySelector('.var-count')?.value||'0',10);
+    const count=isNaN(countVal)?0:countVal;
+    if(name || count>0){
+     items.push({name:name||'غير مسمى',count});
+    }
+   });
+  }
+  breakdown[cat.key]=items;
+ });
+ return breakdown;
+}
+
+function populatePlantBreakdownForm(breakdown){
+ PLANT_CATEGORIES.forEach(cat=>{
+  const container=document.getElementById(`list_${cat.key}`);
+  if(!container)return;
+  container.innerHTML='';
+  const list=(breakdown&&Array.isArray(breakdown[cat.key]))?breakdown[cat.key]:[];
+  if(list.length){
+   list.forEach(item=>addPlantVarietyRow(cat.key, item.name||'', item.count??''));
+  }
+ });
+ recalculateAtlasTotals();
+}
+
 function openTankForCoords(lat,lng,existingTank=null){
  document.getElementById('tankForm').reset();
  if(existingTank){
@@ -1250,7 +1562,7 @@ window.focusOnWell=function(id){
 
 function renderMarkersAndStats(){
  document.getElementById('countSites').textContent=sites.length;
- document.getElementById('countTrees').textContent=sites.reduce((a,s)=>a+Number(s.trees||0),0);
+ document.getElementById('countTrees').textContent=sites.reduce((a,s)=>a+getSiteTotalPlants(s),0);
  markersLayer.clearLayers();
 
  sites.filter(siteMatchesIrrigationFilter).forEach(site=>{
@@ -1263,6 +1575,32 @@ function renderMarkersAndStats(){
    fillColor:color,fillOpacity:.95
   });
 
+  const breakdown=getSitePlantBreakdown(site);
+  const totalPlants=getSiteTotalPlants(site);
+
+  // بناء تفصيل الأصناف في النافذة المنبثقة
+  const plantCategoryBlocks=[];
+  PLANT_CATEGORIES.forEach(cat=>{
+   const items=(breakdown[cat.key]||[]).filter(it=>it.name||Number(it.count||0)>0);
+   if(items.length){
+    const catTotal=items.reduce((acc,it)=>acc+Number(it.count||0),0);
+    const liHtml=items.map(it=>`<li>${escapeHTML(it.name)}: <strong>${Number(it.count||0)}</strong></li>`).join('');
+    plantCategoryBlocks.push(`<div><strong>${cat.label} (الإجمالي: ${catTotal}):</strong><ul class="popup-cat-list">${liHtml}</ul></div>`);
+   }
+  });
+
+  // بناء بيانات الأحواض
+  const basinLines=[];
+  if(site.basinSystem)basinLines.push(`<div><strong>نوع الحوض:</strong> ${escapeHTML(site.basinSystem)}</div>`);
+  if(site.basinArea!==undefined&&site.basinArea!=='')basinLines.push(`<div><strong>مساحة الحوض الواحد:</strong> ${escapeHTML(site.basinArea)} م²</div>`);
+  if(site.totalBasins!==undefined&&site.totalBasins!=='')basinLines.push(`<div><strong>إجمالي عدد الأحواض:</strong> ${escapeHTML(site.totalBasins)} حوض</div>`);
+  if(Number(site.basinArea||0)>0 && Number(site.totalBasins||0)>0){
+   const totalBasinArea=Number(site.basinArea)*Number(site.totalBasins);
+   const fmt=Number.isInteger(totalBasinArea)?totalBasinArea:totalBasinArea.toFixed(2);
+   basinLines.push(`<div><strong>إجمالي مساحة الأحواض:</strong> ${fmt} م²</div>`);
+  }
+
+  // البيانات الفنية
   const extraLines=[];
   if(site.irrigationType)extraLines.push(`<div><strong>نوع شبكة الري:</strong> ${escapeHTML(site.irrigationType)}</div>`);
   if(site.networkLength!==undefined&&site.networkLength!=='')extraLines.push(`<div><strong>طول الشبكة:</strong> ${escapeHTML(site.networkLength)} م</div>`);
@@ -1270,7 +1608,6 @@ function renderMarkersAndStats(){
   if(site.waterRequirement)extraLines.push(`<div><strong>الاحتياج المائي:</strong> ${escapeHTML(site.waterRequirement)}</div>`);
   if(site.waterSource)extraLines.push(`<div><strong>مصدر الماء:</strong> ${escapeHTML(site.waterSource)}</div>`);
   if(site.tankNumber)extraLines.push(`<div><strong>رقم الخزان:</strong> ${escapeHTML(site.tankNumber)}</div>`);
-  if(site.basinSystem)extraLines.push(`<div><strong>نظام الأحواض:</strong> ${escapeHTML(site.basinSystem)}</div>`);
   if(site.plantingSystem)extraLines.push(`<div><strong>نظام الزراعة:</strong> ${escapeHTML(site.plantingSystem)}</div>`);
   if(site.treeHeights)extraLines.push(`<div><strong>أطوال الأشجار:</strong> ${escapeHTML(site.treeHeights)}</div>`);
   if(site.treesIlluminated)extraLines.push(`<div><strong>الإضاءة:</strong> ${escapeHTML(site.treesIlluminated)}</div>`);
@@ -1283,11 +1620,12 @@ function renderMarkersAndStats(){
 
   const popup=`
    <div class="popup-title">🌿 ${escapeHTML(site.name)}</div>
-   <div><strong>الأنواع:</strong> ${escapeHTML(site.species||'')}</div>
-   <div><strong>العدد:</strong> ${Number(site.trees||0)} شجرة</div>
-   <div><strong>الحالة:</strong> ${escapeHTML(site.status||'')}</div>
+   <div><strong>حالة الموقع:</strong> ${escapeHTML(site.status||'')}</div>
+   <div><strong>المجموع الكلي للمزروعات:</strong> ${totalPlants}</div>
    <div><strong>المُوثِّق:</strong> ${escapeHTML(site.author||'شهد الفيفي')}</div>
    ${site.notes?`<div><strong>ملاحظات:</strong> ${escapeHTML(site.notes)}</div>`:''}
+   ${basinLines.length?`<div class="popup-subhead">نظام الأحواض</div>${basinLines.join('')}`:''}
+   ${plantCategoryBlocks.length?`<div class="popup-subhead">تفصيل أنواع الزراعة والأعداد</div>${plantCategoryBlocks.join('')}`:(site.species?`<div><strong>الأنواع:</strong> ${escapeHTML(site.species)}</div>`:'')}
    ${extraLines.length?`<div class="popup-subhead">البيانات الفنية والتشغيلية</div>${extraLines.join('')}`:''}
    ${photosHtml}
    <div class="popup-btns">
@@ -1302,16 +1640,20 @@ function openEntryForCoords(lat,lng,existingSite=null){
  document.getElementById('entryForm').reset();
 
  if(existingSite){
-  document.getElementById('entryTitle').textContent='تعديل موقع على الخريطة';
+  document.getElementById('entryTitle').textContent='تعديل موقع / طريق على الخريطة';
   document.getElementById('siteId').value=existingSite.id;
   document.getElementById('siteLat').value=existingSite.lat;
   document.getElementById('siteLng').value=existingSite.lng;
   document.getElementById('siteName').value=existingSite.name||'';
-  document.getElementById('siteSpecies').value=existingSite.species||'';
-  document.getElementById('siteTrees').value=existingSite.trees??0;
   document.getElementById('siteStatus').value=existingSite.status||'مكتمل';
   document.getElementById('siteAuthor').value=existingSite.author||'شهد الفيفي';
   document.getElementById('siteNotes').value=existingSite.notes||'';
+
+  document.getElementById('basinSystem').value=existingSite.basinSystem||'';
+  document.getElementById('basinArea').value=existingSite.basinArea??'';
+  document.getElementById('totalBasins').value=existingSite.totalBasins??'';
+
+  populatePlantBreakdownForm(getSitePlantBreakdown(existingSite));
 
   document.getElementById('irrigationType').value=existingSite.irrigationType||'';
   document.getElementById('networkLength').value=existingSite.networkLength??'';
@@ -1319,7 +1661,6 @@ function openEntryForCoords(lat,lng,existingSite=null){
   document.getElementById('waterRequirement').value=existingSite.waterRequirement||'';
   document.getElementById('waterSource').value=existingSite.waterSource||'';
   populateTankSelect(existingSite.tankNumber||'');
-  document.getElementById('basinSystem').value=existingSite.basinSystem||'';
   document.getElementById('plantingSystem').value=existingSite.plantingSystem||'';
   document.getElementById('treeHeights').value=existingSite.treeHeights||'';
   document.getElementById('treesIlluminated').value=existingSite.treesIlluminated||'';
@@ -1329,11 +1670,12 @@ function openEntryForCoords(lat,lng,existingSite=null){
   draftPhotos=[...(existingSite.photos||[])];
   lat=existingSite.lat;lng=existingSite.lng;
  }else{
-  document.getElementById('entryTitle').textContent='تسجيل موقع تشجير على الخريطة';
+  document.getElementById('entryTitle').textContent='تسجيل موقع / طريق تشجير على الخريطة';
   document.getElementById('siteId').value='';
   document.getElementById('siteLat').value=lat;
   document.getElementById('siteLng').value=lng;
   document.getElementById('siteAuthor').value='شهد الفيفي';
+  populatePlantBreakdownForm({palms:[],trees:[],shrubs:[],groundcovers:[],flowers:[]});
   populateTankSelect('');
   draftPhotos=[];
  }
@@ -1341,6 +1683,7 @@ function openEntryForCoords(lat,lng,existingSite=null){
  document.getElementById('coordDisplay').textContent=
   `الإحداثيات: ${Number(lat).toFixed(6)} , ${Number(lng).toFixed(6)}`;
  renderPhotoPreviews();
+ recalculateAtlasTotals();
  document.getElementById('entryModal').classList.add('open');
 }
 
@@ -1401,22 +1744,32 @@ window.saveSiteFromMap=async function(e){
  const lng=parseFloat(document.getElementById('siteLng').value);
  const tankNum=(document.getElementById('tankNumberInput').value||document.getElementById('tankNumberSelect').value||'').trim();
 
+ const breakdown=collectPlantBreakdownFromForm();
+ let totalPlants=0;
+ PLANT_CATEGORIES.forEach(cat=>{
+  (breakdown[cat.key]||[]).forEach(it=>{totalPlants+=Number(it.count||0);});
+ });
+ const summarySpecies=buildSpeciesSummaryText(breakdown);
+
  const entry={
   id:id||Date.now().toString(),
   name:document.getElementById('siteName').value.trim(),
-  species:document.getElementById('siteSpecies').value.trim(),
-  trees:Number(document.getElementById('siteTrees').value),
+  species:summarySpecies||'مزروعات متنوعة',
+  trees:totalPlants,
+  plantBreakdown:JSON.stringify(breakdown),
   status:document.getElementById('siteStatus').value,
   author:document.getElementById('siteAuthor').value.trim()||'شهد الفيفي',
   lat,lng,
   notes:document.getElementById('siteNotes').value.trim(),
+  basinSystem:document.getElementById('basinSystem').value.trim(),
+  basinArea:document.getElementById('basinArea').value.trim(),
+  totalBasins:document.getElementById('totalBasins').value.trim(),
   irrigationType:document.getElementById('irrigationType').value.trim(),
   networkLength:document.getElementById('networkLength').value.trim(),
   networkSize:document.getElementById('networkSize').value.trim(),
   waterRequirement:document.getElementById('waterRequirement').value.trim(),
   waterSource:document.getElementById('waterSource').value.trim(),
   tankNumber:tankNum,
-  basinSystem:document.getElementById('basinSystem').value.trim(),
   plantingSystem:document.getElementById('plantingSystem').value.trim(),
   treeHeights:document.getElementById('treeHeights').value.trim(),
   treesIlluminated:document.getElementById('treesIlluminated').value.trim(),
@@ -1635,24 +1988,31 @@ window.closeDrawer=function(){
 window.renderDrawerList=function(){
  const q=document.getElementById('drawerSearch').value.trim().toLowerCase();
 
- const siteList=sites.filter(s=>
-  (s.name||'').toLowerCase().includes(q)||
-  (s.species||'').toLowerCase().includes(q)||
-  (s.author||'').toLowerCase().includes(q)||
-  String(s.tankNumber||'').toLowerCase().includes(q)
- );
- document.getElementById('drawerList').innerHTML=siteList.length?siteList.map(s=>`
+ const siteList=sites.filter(s=>{
+  const bdText=buildSpeciesSummaryText(getSitePlantBreakdown(s)).toLowerCase();
+  return (s.name||'').toLowerCase().includes(q)||
+   (s.species||'').toLowerCase().includes(q)||
+   bdText.includes(q)||
+   (s.basinSystem||'').toLowerCase().includes(q)||
+   (s.author||'').toLowerCase().includes(q)||
+   String(s.tankNumber||'').toLowerCase().includes(q);
+ });
+
+ document.getElementById('drawerList').innerHTML=siteList.length?siteList.map(s=>{
+  const totalP=getSiteTotalPlants(s);
+  const specText=buildSpeciesSummaryText(getSitePlantBreakdown(s))||s.species||'';
+  return `
   <div class="site-item">
    <div>
     <h3>${escapeHTML(s.name)}</h3>
-    <p>${escapeHTML(s.species||'')} • ${Number(s.trees||0)} شجرة • ${escapeHTML(s.status||'')}${s.irrigationType?` • ري: ${escapeHTML(s.irrigationType)}`:''}${s.tankNumber?` • خزان #${escapeHTML(s.tankNumber)}`:''}</p>
+    <p>${escapeHTML(specText)} • الإجمالي: ${totalP} • ${escapeHTML(s.status||'')}${s.basinSystem?` • ${escapeHTML(s.basinSystem)}`:''}${s.totalBasins?` (${escapeHTML(s.totalBasins)} حوض)`:''}${s.tankNumber?` • خزان #${escapeHTML(s.tankNumber)}`:''}</p>
    </div>
    <div class="site-item-btns">
     <button class="btn-mini" onclick="focusOnSite('${s.id}')">📍 عرض</button>
     <button class="btn-mini" onclick="editExistingSite('${s.id}')">✏️</button>
    </div>
   </div>
- `).join(''):'<p style="text-align:center;color:#556b5f">لا توجد مواقع مطابقة.</p>';
+ `;}).join(''):'<p style="text-align:center;color:#556b5f">لا توجد مواقع مطابقة.</p>';
 
  const tankList=tanks.filter(t=>
   String(t.tankNumber||'').toLowerCase().includes(q)||
