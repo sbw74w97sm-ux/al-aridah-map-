@@ -36,7 +36,7 @@ background:var(--forest-deep);color:var(--text)
 
 /* الشريط العلوي */
 .top-bar{
-position:fixed;top:calc(env(safe-area-inset-top) + 9px);
+position:fixed;top:calc(env(safe-area-inset-top) + 8px);
 right:10px;left:10px;z-index:900;
 display:flex;justify-content:space-between;align-items:center;
 gap:6px;pointer-events:none
@@ -44,124 +44,151 @@ gap:6px;pointer-events:none
 .brand-pill{
 pointer-events:auto;background:linear-gradient(135deg,rgba(11,46,29,.96),rgba(19,78,50,.96));
 color:white;border:1px solid rgba(200,157,60,.55);
-border-radius:16px;padding:7px 10px;display:flex;
-align-items:center;gap:7px;box-shadow:var(--shadow);
+border-radius:14px;padding:6px 9px;display:flex;
+align-items:center;gap:6px;box-shadow:var(--shadow);
 min-width:0
 }
 .brand-badge{
-width:32px;height:32px;border-radius:10px;
+width:30px;height:30px;border-radius:9px;
 background:rgba(200,157,60,.2);display:grid;
-place-items:center;font-size:1rem;flex-shrink:0
+place-items:center;font-size:.95rem;flex-shrink:0
 }
-.brand-title{margin:0;font-size:.88rem;font-weight:800;line-height:1.2}
-.brand-sub{margin:2px 0 0;font-size:.62rem;color:var(--gold-light);font-weight:700}
+.brand-title{margin:0;font-size:.84rem;font-weight:800;line-height:1.2}
+.brand-sub{margin:1px 0 0;font-size:.6rem;color:var(--gold-light);font-weight:700}
 .sync-dot{
 display:inline-block;width:7px;height:7px;border-radius:50%;
 background:#4ade80;margin-inline-end:4px;vertical-align:middle
 }
 .sync-dot.offline{background:#f59e0b}
-.top-actions{pointer-events:auto;display:flex;gap:5px}
+.top-actions{pointer-events:auto;display:flex;gap:4px}
 .icon-btn{
 background:var(--surface);color:var(--forest-deep);
-border:1px solid var(--border);border-radius:12px;
-padding:8px 9px;font-family:inherit;font-size:.72rem;
+border:1px solid var(--border);border-radius:10px;
+padding:6px 8px;font-family:inherit;font-size:.68rem;
 font-weight:800;box-shadow:var(--shadow);cursor:pointer;
 white-space:nowrap
 }
 .icon-btn.gold-btn{background:linear-gradient(135deg,var(--gold),#b5892b);color:white}
 
+/* حاوية التحكم الموحدة أعلى الخريطة لمنع أي تداخل */
+.map-controls-stack{
+position:fixed;
+top:calc(env(safe-area-inset-top) + 54px);
+right:10px;left:10px;z-index:880;
+display:flex;flex-direction:column;gap:4px;
+pointer-events:none
+}
+.map-controls-stack > *{pointer-events:auto}
+
 /* أزرار الخرائط */
 .layer-switcher{
-position:fixed;top:calc(env(safe-area-inset-top) + 60px);
-right:10px;left:10px;z-index:880;
 background:var(--surface);border:1px solid var(--border);
-border-radius:14px;padding:4px;display:flex;
-justify-content:flex-start;gap:4px;box-shadow:var(--shadow);
-overflow-x:auto;flex-wrap:nowrap
+border-radius:12px;padding:3px 4px;display:flex;
+justify-content:flex-start;align-items:center;gap:3px;box-shadow:var(--shadow);
+overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none
 }
+.layer-switcher::-webkit-scrollbar{display:none}
 .layer-btn{
 border:0;background:transparent;color:var(--muted);
-font-family:inherit;font-size:.68rem;font-weight:800;
-padding:5px 8px;border-radius:9px;cursor:pointer;
-white-space:nowrap;flex-shrink:0
+font-family:inherit;font-size:.64rem;font-weight:800;
+padding:4px 7px;border-radius:8px;cursor:pointer;
+white-space:nowrap;flex-shrink:0;line-height:1.2
 }
 .layer-btn.active{background:var(--forest);color:white}
 
-/* أدوات الرسم والخزانات والآبار والمخططات */
+/* أدوات الرسم والخزانات والآبار والحدائق والمخططات */
 .street-tools{
-position:fixed;top:calc(env(safe-area-inset-top) + 100px);
-right:10px;left:10px;z-index:870;
-display:flex;justify-content:center;gap:4px;flex-wrap:wrap;
-pointer-events:none
+background:rgba(255,255,255,.92);border:1px solid var(--border);
+border-radius:12px;padding:3px 4px;
+display:flex;align-items:center;gap:3px;
+overflow-x:auto;flex-wrap:nowrap;scrollbar-width:none;
+box-shadow:var(--shadow)
 }
-.street-tools button{pointer-events:auto}
+.street-tools::-webkit-scrollbar{display:none}
 .street-btn{
 border:1px solid var(--border);background:var(--surface);
-color:var(--forest-deep);border-radius:10px;padding:5px 8px;
-font-family:inherit;font-size:.67rem;font-weight:800;
-box-shadow:var(--shadow);cursor:pointer;white-space:nowrap
+color:var(--forest-deep);border-radius:8px;padding:4px 7px;
+font-family:inherit;font-size:.63rem;font-weight:800;
+cursor:pointer;white-space:nowrap;flex-shrink:0;line-height:1.2
 }
+.street-btn.park{background:#0f766e;color:white;border-color:#0f766e}
 .street-btn.green{background:#134e32;color:white}
 .street-btn.red{background:#a83232;color:white}
 .street-btn.blue{background:#0f5c8a;color:white}
 .street-btn.well{background:#4a3b2c;color:white}
 .street-btn.plan-irr{background:#0284c7;color:white}
 .street-btn.plan-plt{background:#2e7d32;color:white}
-.street-btn.active-mode{outline:3px solid var(--gold-light)}
+.street-btn.active-mode{outline:2px solid var(--gold-light);box-shadow:0 0 0 2px var(--forest-deep)}
 .street-btn.gold{background:#c89d3c;color:white}
-.street-btn:disabled{opacity:.45;cursor:not-allowed}
+.street-btn:disabled{opacity:.42;cursor:not-allowed}
 
 /* شريط الفلترة */
 .filter-bar{
-position:fixed;top:calc(env(safe-area-inset-top) + 162px);
-right:10px;left:10px;z-index:865;
 background:var(--surface);border:1px solid var(--border);
-border-radius:12px;padding:4px 6px;display:flex;
-align-items:center;gap:4px;overflow-x:auto;
-box-shadow:var(--shadow)
+border-radius:11px;padding:3px 5px;display:flex;
+align-items:center;gap:3px;overflow-x:auto;
+box-shadow:var(--shadow);scrollbar-width:none
 }
-.filter-label{font-size:.68rem;font-weight:800;color:var(--forest-deep);white-space:nowrap;padding-inline:4px}
+.filter-bar::-webkit-scrollbar{display:none}
+.filter-label{font-size:.63rem;font-weight:800;color:var(--forest-deep);white-space:nowrap;padding-inline:3px;flex-shrink:0}
 .filter-chip{
 border:1px solid var(--border);background:var(--surface-muted);
-color:var(--text);border-radius:9px;padding:4px 8px;
-font-family:inherit;font-size:.68rem;font-weight:700;
-cursor:pointer;white-space:nowrap
+color:var(--text);border-radius:8px;padding:3px 7px;
+font-family:inherit;font-size:.63rem;font-weight:700;
+cursor:pointer;white-space:nowrap;flex-shrink:0;line-height:1.2
 }
 .filter-chip.active{background:var(--forest);color:white;border-color:var(--forest)}
+
+/* أزرار التكبير والتصغير أسفل يسار الخريطة بعيداً عن الأشرطة العلوية */
+.leaflet-bottom.leaflet-left{
+bottom:calc(env(safe-area-inset-bottom) + 68px)!important;
+left:8px!important
+}
+.leaflet-control-zoom{
+border:1px solid var(--border)!important;
+border-radius:11px!important;
+overflow:hidden;box-shadow:var(--shadow)!important
+}
+.leaflet-control-zoom a{
+width:30px!important;height:30px!important;line-height:28px!important;
+font-size:15px!important;color:var(--forest-deep)!important;
+background:var(--surface)!important
+}
 
 /* مفتاح الخريطة */
 .legend-box{
 display:none;position:fixed;
-bottom:calc(env(safe-area-inset-bottom) + 122px);
+bottom:calc(env(safe-area-inset-bottom) + 112px);
 right:10px;z-index:885;
 background:var(--surface);border:1px solid var(--border);
-border-radius:16px;padding:10px 12px;width:230px;
-box-shadow:var(--shadow);font-size:.72rem
+border-radius:16px;padding:10px 12px;width:238px;
+box-shadow:var(--shadow);font-size:.71rem
 }
 .legend-box.open{display:block}
 .legend-title{font-weight:800;color:var(--forest-deep);margin-bottom:6px;display:flex;justify-content:space-between;align-items:center}
 .legend-row{display:flex;align-items:center;gap:7px;margin-bottom:4px;font-weight:700}
 .swatch-line{width:18px;height:4px;border-radius:2px;flex-shrink:0}
 .swatch-dot{width:12px;height:12px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px #333;flex-shrink:0}
+.swatch-park{width:14px;height:14px;border-radius:4px;background:#0f766e;color:#fff;font-size:9px;display:grid;place-items:center;flex-shrink:0}
 .swatch-tank{width:14px;height:14px;border-radius:4px;background:#0f5c8a;color:#fff;font-size:9px;display:grid;place-items:center;flex-shrink:0}
 .swatch-well{width:14px;height:14px;border-radius:50%;background:#4a3b2c;color:#fff;font-size:9px;display:grid;place-items:center;flex-shrink:0}
 
 .map-hint{
-position:fixed;bottom:calc(env(safe-area-inset-bottom) + 86px);
+position:fixed;bottom:calc(env(safe-area-inset-bottom) + 74px);
 left:50%;transform:translateX(-50%);z-index:850;
 background:rgba(11,46,29,.92);color:white;
 border:1px solid rgba(200,157,60,.45);border-radius:999px;
-padding:7px 12px;font-size:.71rem;font-weight:700;
+padding:5px 11px;font-size:.66rem;font-weight:700;
 box-shadow:var(--shadow);white-space:nowrap;
-pointer-events:none;max-width:95%;text-align:center
+pointer-events:none;max-width:74%;overflow:hidden;text-overflow:ellipsis;text-align:center
 }
 
-/* بلوكات الخزانات والآبار المميزة */
+/* بلوكات الخزانات والآبار والحدائق المميزة */
 .tank-block-icon{
 background:linear-gradient(135deg,#084c75,#0f76b8);
 color:#fff;border:2px solid #fff;border-radius:8px;
 padding:2px 6px;font-family:'Tajawal',sans-serif;
-font-size:.68rem;font-weight:800;white-space:nowrap;
+font-size:.66rem;font-weight:800;white-space:nowrap;
 box-shadow:0 4px 12px rgba(0,0,0,.35);
 text-align:center
 }
@@ -169,28 +196,37 @@ text-align:center
 background:linear-gradient(135deg,#3b2d1f,#6d5238);
 color:#fff;border:2px solid #e5c36c;border-radius:999px;
 padding:2px 6px;font-family:'Tajawal',sans-serif;
-font-size:.68rem;font-weight:800;white-space:nowrap;
+font-size:.66rem;font-weight:800;white-space:nowrap;
+box-shadow:0 4px 12px rgba(0,0,0,.35);
+text-align:center
+}
+.park-block-icon{
+background:linear-gradient(135deg,#0d5c56,#0f766e);
+color:#fff;border:2px solid #e5c36c;border-radius:9px;
+padding:2px 7px;font-family:'Tajawal',sans-serif;
+font-size:.66rem;font-weight:800;white-space:nowrap;
 box-shadow:0 4px 12px rgba(0,0,0,.35);
 text-align:center
 }
 
 /* الشريط السفلي */
 .bottom-dock{
-position:fixed;bottom:calc(env(safe-area-inset-bottom) + 10px);
+position:fixed;bottom:calc(env(safe-area-inset-bottom) + 8px);
 right:10px;left:10px;z-index:890;
 display:flex;align-items:center;justify-content:space-between;
-gap:6px;background:var(--surface);border:1px solid var(--border);
-border-radius:20px;padding:7px 9px;box-shadow:var(--shadow)
+gap:5px;background:var(--surface);border:1px solid var(--border);
+border-radius:18px;padding:6px 8px;box-shadow:var(--shadow)
 }
-.dock-stats{display:flex;align-items:center;gap:6px}
-.dock-stat{text-align:center}
-.dock-stat strong{display:block;font-size:.86rem;font-weight:800;color:var(--forest-deep)}
-.dock-stat span{font-size:.6rem;color:var(--muted)}
-.dock-divider{width:1px;height:22px;background:var(--border)}
-.dock-actions{display:flex;gap:4px}
+.dock-stats{display:flex;align-items:center;gap:5px;overflow-x:auto;scrollbar-width:none}
+.dock-stats::-webkit-scrollbar{display:none}
+.dock-stat{text-align:center;flex-shrink:0}
+.dock-stat strong{display:block;font-size:.82rem;font-weight:800;color:var(--forest-deep)}
+.dock-stat span{font-size:.58rem;color:var(--muted)}
+.dock-divider{width:1px;height:20px;background:var(--border);flex-shrink:0}
+.dock-actions{display:flex;gap:4px;flex-shrink:0}
 .btn-sites,.btn-gps-float,.btn-legend-toggle{
-border-radius:11px;padding:8px 8px;font-family:inherit;
-font-size:.71rem;font-weight:800;cursor:pointer;white-space:nowrap
+border-radius:10px;padding:7px 7px;font-family:inherit;
+font-size:.67rem;font-weight:800;cursor:pointer;white-space:nowrap
 }
 .btn-sites{background:var(--surface-muted);color:var(--forest-deep);border:1px solid var(--border)}
 .btn-legend-toggle{background:#fbf6e8;color:#6f4e08;border:1px solid rgba(200,157,60,.5)}
@@ -239,6 +275,9 @@ margin-bottom:4px;color:var(--forest-deep)
 background:#eef6f1;border-inline-start:4px solid var(--forest);
 color:var(--forest-deep);font-size:.82rem;font-weight:800;
 padding:7px 10px;border-radius:8px;margin:12px 0 8px
+}
+.form-section-banner.park-banner{
+background:#e6f4f1;border-inline-start-color:#0f766e;color:#0b4f4a
 }
 .calc-summary-pill{
 background:#fbf6e8;border:1px dashed rgba(200,157,60,.75);
@@ -337,13 +376,14 @@ max-height:300px;overflow-y:auto
 .popup-cat-list{margin:3px 0 5px;padding-right:14px;font-size:.78rem}
 .popup-btns{display:flex;gap:5px;margin-top:8px}
 @media(max-width:420px){
-.brand-title{font-size:.78rem}
-.brand-sub{font-size:.58rem}
-.icon-btn{font-size:.66rem;padding:7px}
-.layer-btn{font-size:.66rem;padding:5px 7px}
-.street-btn{font-size:.64rem;padding:5px 6px}
+.brand-title{font-size:.76rem}
+.brand-sub{font-size:.56rem}
+.icon-btn{font-size:.63rem;padding:6px 7px}
+.layer-btn{font-size:.61rem;padding:4px 6px}
+.street-btn{font-size:.6rem;padding:4px 6px}
+.filter-chip,.filter-label{font-size:.6rem}
 .dock-stats{gap:4px}
-.btn-sites,.btn-gps-float,.btn-legend-toggle{font-size:.66rem;padding:7px}
+.btn-sites,.btn-gps-float,.btn-legend-toggle{font-size:.62rem;padding:6px 6px}
 .two-cols{grid-template-columns:1fr}
 }
 </style>
@@ -367,32 +407,36 @@ max-height:300px;overflow-y:auto
   </div>
 </header>
 
-<div class="layer-switcher">
-  <button class="layer-btn active" id="btnTopo" onclick="setMapLayer('topo')">⛰️ تضاريس</button>
-  <button class="layer-btn" id="btnSat" onclick="setMapLayer('sat')">🛰️ أقمار صناعية</button>
-  <button class="layer-btn" id="btnStreet" onclick="setMapLayer('street')">🗺️ شوارع</button>
-  <button class="layer-btn" id="btnIrrPlan" onclick="togglePlanLayer('irrigation')">💧 مخطط شبكات الري</button>
-  <button class="layer-btn" id="btnPltPlan" onclick="togglePlanLayer('planting')">🌱 مخطط الزراعة</button>
-</div>
+<div class="map-controls-stack">
+  <div class="layer-switcher">
+    <button class="layer-btn active" id="btnTopo" onclick="setMapLayer('topo')">⛰️ تضاريس</button>
+    <button class="layer-btn" id="btnSat" onclick="setMapLayer('sat')">🛰️ أقمار صناعية</button>
+    <button class="layer-btn" id="btnStreet" onclick="setMapLayer('street')">🗺️ شوارع</button>
+    <button class="layer-btn" id="btnIrrPlan" onclick="togglePlanLayer('irrigation')">💧 مخطط شبكات الري</button>
+    <button class="layer-btn" id="btnPltPlan" onclick="togglePlanLayer('planting')">🌱 مخطط الزراعة</button>
+  </div>
 
-<div class="street-tools">
-  <button class="street-btn blue" id="tankModeBtn" onclick="togglePlacementMode('tank')">💧 موقع خزان</button>
-  <button class="street-btn well" id="wellModeBtn" onclick="togglePlacementMode('well')">⛲ موقع بئر</button>
-  <button class="street-btn green" onclick="startLineDrawing('street','مزروع')">🌳 شارع مزروع</button>
-  <button class="street-btn red" onclick="startLineDrawing('street','غير مزروع')">🚧 شارع غير مزروع</button>
-  <button class="street-btn plan-irr" onclick="startLineDrawing('irrigation','مخطط ري')">📐 رسم مخطط ري</button>
-  <button class="street-btn plan-plt" onclick="startLineDrawing('planting','مخطط زراعة')">🌿 رسم مخطط زراعة</button>
-  <button class="street-btn gold" id="finishLineBtn" onclick="finishLineDrawing()" disabled>✓ إنهاء وحفظ</button>
-  <button class="street-btn" id="cancelLineBtn" onclick="cancelLineDrawing()" disabled>✕ إلغاء</button>
-</div>
+  <div class="street-tools">
+    <button class="street-btn park" id="parkModeBtn" onclick="togglePlacementMode('park')">🏞️ الحدائق</button>
+    <button class="street-btn blue" id="tankModeBtn" onclick="togglePlacementMode('tank')">💧 موقع خزان</button>
+    <button class="street-btn well" id="wellModeBtn" onclick="togglePlacementMode('well')">⛲ موقع بئر</button>
+    <button class="street-btn green" onclick="startLineDrawing('street','مزروع')">🌳 شارع مزروع</button>
+    <button class="street-btn red" onclick="startLineDrawing('street','غير مزروع')">🚧 شارع غير مزروع</button>
+    <button class="street-btn plan-irr" onclick="startLineDrawing('irrigation','مخطط ري')">📐 رسم مخطط ري</button>
+    <button class="street-btn plan-plt" onclick="startLineDrawing('planting','مخطط زراعة')">🌿 رسم مخطط زراعة</button>
+    <button class="street-btn gold" id="finishLineBtn" onclick="finishLineDrawing()" disabled>✓ إنهاء وحفظ</button>
+    <button class="street-btn" id="cancelLineBtn" onclick="cancelLineDrawing()" disabled>✕ إلغاء</button>
+  </div>
 
-<div class="filter-bar">
-  <span class="filter-label">فلترة:</span>
-  <button class="filter-chip active" data-filter="all" onclick="setViewFilter('all')">الكل</button>
-  <button class="filter-chip" data-filter="streets" onclick="setViewFilter('streets')">🛣️ الشوارع</button>
-  <button class="filter-chip" data-filter="sites" onclick="setViewFilter('sites')">🌳 التشجير</button>
-  <button class="filter-chip" data-filter="with_network" onclick="setViewFilter('with_network')">🚿 توفر شبكة ري</button>
-  <button class="filter-chip" data-filter="no_network" onclick="setViewFilter('no_network')">🚫 بدون شبكة ري</button>
+  <div class="filter-bar">
+    <span class="filter-label">فلترة:</span>
+    <button class="filter-chip active" data-filter="all" onclick="setViewFilter('all')">الكل</button>
+    <button class="filter-chip" data-filter="parks" onclick="setViewFilter('parks')">🏞️ الحدائق</button>
+    <button class="filter-chip" data-filter="streets" onclick="setViewFilter('streets')">🛣️ الشوارع</button>
+    <button class="filter-chip" data-filter="sites" onclick="setViewFilter('sites')">🌳 التشجير</button>
+    <button class="filter-chip" data-filter="with_network" onclick="setViewFilter('with_network')">🚿 توفر شبكة ري</button>
+    <button class="filter-chip" data-filter="no_network" onclick="setViewFilter('no_network')">🚫 بدون شبكة ري</button>
+  </div>
 </div>
 
 <!-- مفتاح الخريطة -->
@@ -401,6 +445,7 @@ max-height:300px;overflow-y:auto
     <span>🗝️ مفتاح الخريطة</span>
     <button class="btn-mini" onclick="toggleLegend()">✕</button>
   </div>
+  <div class="legend-row"><span class="swatch-park">🏞️</span>حديقة عامة (تشجير وألعاب وأثاث)</div>
   <div class="legend-row"><span class="swatch-line" style="background:#16834c"></span>شارع مزروع</div>
   <div class="legend-row"><span class="swatch-line" style="background:#c62828"></span>شارع غير مزروع</div>
   <div class="legend-row"><span class="swatch-dot" style="background:#134e32"></span>موقع تشجير مكتمل</div>
@@ -416,6 +461,8 @@ max-height:300px;overflow-y:auto
 
 <div class="bottom-dock">
   <div class="dock-stats">
+    <div class="dock-stat"><strong id="countParks">0</strong><span>حدائق</span></div>
+    <div class="dock-divider"></div>
     <div class="dock-stat"><strong id="countSites">0</strong><span>مواقع</span></div>
     <div class="dock-divider"></div>
     <div class="dock-stat"><strong id="countTrees">0</strong><span>نبات</span></div>
@@ -470,6 +517,15 @@ max-height:300px;overflow-y:auto
   <option value="بتونيا">
   <option value="قطيفة (ماريجولد)">
   <option value="زينيا">
+</datalist>
+<datalist id="parkFurnitureOptions">
+  <option value="مقاعد جلوس / كراسي">
+  <option value="مظلات وجلسات عائلية">
+  <option value="سلال نفايات">
+  <option value="أعمدة إنارة">
+  <option value="لعبة تسلق / توازن">
+  <option value="أرجوحة مزدوجة">
+  <option value="نوافير / برادات مياه">
 </datalist>
 
 <!-- نموذج الموقع -->
@@ -696,6 +752,176 @@ max-height:300px;overflow-y:auto
   </div>
 </div>
 
+<!-- نموذج تسجيل وتعديل الحدائق المتكامل -->
+<div class="modal" id="parkModal">
+  <div class="modal-card">
+    <div class="modal-top">
+      <h2 id="parkModalTitle">🏞️ تسجيل حديقة على الخريطة</h2>
+      <button class="close-btn" onclick="closeParkModal()">✕</button>
+    </div>
+    <div class="coord-pill" id="parkCoordDisplay">الإحداثيات</div>
+
+    <form id="parkForm" onsubmit="saveParkFromMap(event)">
+      <input type="hidden" id="parkId">
+      <input type="hidden" id="parkLat">
+      <input type="hidden" id="parkLng">
+
+      <div class="form-section-banner park-banner">البيانات الأساسية للحديقة</div>
+
+      <div class="two-cols">
+        <div class="field">
+          <label>اسم الحديقة *</label>
+          <input id="parkName" required placeholder="مثال: حديقة القصبة / حديقة الحميراء">
+        </div>
+        <div class="field">
+          <label>حالة الحديقة</label>
+          <select id="parkStatus">
+            <option value="مكتمل">مكتمل</option>
+            <option value="قيد التنفيذ">قيد التنفيذ</option>
+            <option value="مخطط">مخطط</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="two-cols">
+        <div class="field">
+          <label>مساحة الحديقة الإجمالية (م²)</label>
+          <input type="number" id="parkArea" min="0" step="0.1" placeholder="مثال: 3500">
+        </div>
+        <div class="field">
+          <label>اسم المُوثِّق / المشارك</label>
+          <input id="parkAuthor" value="شهد الفيفي" placeholder="شهد الفيفي">
+        </div>
+      </div>
+
+      <div class="form-section-banner park-banner">التشجير داخل الحديقة (إمكانية إضافة أكثر من نوع)</div>
+
+      <!-- ١. الأشجار في الحديقة -->
+      <div class="plant-group-card">
+        <div class="plant-group-header">
+          <span class="plant-group-title">🌳 أنواع الأشجار</span>
+          <button type="button" class="btn-add-variety" onclick="addParkPlantRow('trees')">+ إضافة نوع شجرة</button>
+        </div>
+        <div id="park_list_trees"></div>
+        <div class="group-subtotal">إجمالي الأشجار: <strong id="park_sum_trees">0</strong></div>
+      </div>
+
+      <!-- ٢. الشجيرات في الحديقة -->
+      <div class="plant-group-card">
+        <div class="plant-group-header">
+          <span class="plant-group-title">🌿 أنواع الشجيرات</span>
+          <button type="button" class="btn-add-variety" onclick="addParkPlantRow('shrubs')">+ إضافة نوع شجيرة</button>
+        </div>
+        <div id="park_list_shrubs"></div>
+        <div class="group-subtotal">إجمالي الشجيرات: <strong id="park_sum_shrubs">0</strong></div>
+      </div>
+
+      <!-- ٣. النخيل في الحديقة -->
+      <div class="plant-group-card">
+        <div class="plant-group-header">
+          <span class="plant-group-title">🌴 أنواع النخيل</span>
+          <button type="button" class="btn-add-variety" onclick="addParkPlantRow('palms')">+ إضافة نوع نخيل</button>
+        </div>
+        <div id="park_list_palms"></div>
+        <div class="group-subtotal">إجمالي النخيل: <strong id="park_sum_palms">0</strong></div>
+      </div>
+
+      <!-- ٤. مغطيات التربة والزهور في الحديقة -->
+      <div class="plant-group-card">
+        <div class="plant-group-header">
+          <span class="plant-group-title">🌸 مغطيات التربة والزهور / المسطحات</span>
+          <button type="button" class="btn-add-variety" onclick="addParkPlantRow('groundcovers')">+ إضافة نوع</button>
+        </div>
+        <div id="park_list_groundcovers"></div>
+        <div class="group-subtotal">إجمالي المغطيات والزهور: <strong id="park_sum_groundcovers">0</strong></div>
+      </div>
+
+      <div class="calc-summary-pill">
+        <span>إجمالي المزروعات في الحديقة:</span>
+        <strong id="parkGrandTotalPlants">0</strong>
+      </div>
+
+      <div class="form-section-banner park-banner">الألعاب والأثاث ومرافق الحديقة</div>
+
+      <div class="two-cols">
+        <div class="field">
+          <label>🎠 عدد المراجيح</label>
+          <input type="number" id="parkSwingsCount" min="0" step="1" value="0" placeholder="0" oninput="recalculateParkTotals()">
+        </div>
+        <div class="field">
+          <label>🛝 عدد الزحاليق</label>
+          <input type="number" id="parkSlidesCount" min="0" step="1" value="0" placeholder="0" oninput="recalculateParkTotals()">
+        </div>
+      </div>
+
+      <div class="plant-group-card">
+        <div class="plant-group-header">
+          <span class="plant-group-title">🪑 الأثاث والألعاب الإضافية (مقاعد، مظلات، ألعاب...)</span>
+          <button type="button" class="btn-add-variety" onclick="addParkFurnitureRow()">+ إضافة عنصر أثاث / لعبة</button>
+        </div>
+        <div id="park_list_furniture"></div>
+        <div class="group-subtotal">إجمالي وحدات الألعاب والأثاث: <strong id="park_sum_furniture">0</strong></div>
+      </div>
+
+      <div class="form-section-banner park-banner">بيانات الري والإنارة والملاحظات</div>
+
+      <div class="two-cols">
+        <div class="field">
+          <label>نوع شبكة الري</label>
+          <select id="parkIrrigationType">
+            <option value="">غير محدد / لا يوجد</option>
+            <option value="تنقيط">تنقيط</option>
+            <option value="رذاذ">رذاذ</option>
+            <option value="فوارات / نوافير">فوارات / نوافير</option>
+            <option value="ري سطحي">ري سطحي</option>
+            <option value="شبكة متكاملة">شبكة متكاملة</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>مصدر الماء</label>
+          <select id="parkWaterSource">
+            <option value="">غير محدد</option>
+            <option value="خزان الموقع">خزان الموقع</option>
+            <option value="بئر">بئر</option>
+            <option value="مياه معالجة">مياه معالجة</option>
+            <option value="صهاريج / وايتات">صهاريج / وايتات</option>
+            <option value="شبكة بلدية">شبكة بلدية</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="two-cols">
+        <div class="field">
+          <label>حالة الإنارة</label>
+          <select id="parkLighting">
+            <option value="">غير محدد</option>
+            <option value="مضاءة بالكامل">مضاءة بالكامل</option>
+            <option value="إضاءة جزئية">إضاءة جزئية</option>
+            <option value="غير مضاءة">غير مضاءة</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>رقم الخزان المغذي (إن وجد)</label>
+          <input id="parkTankNumber" placeholder="مثال: 1 أو خزان-2">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>ملاحظات وتفاصيل الحديقة</label>
+        <textarea id="parkNotes" rows="2" placeholder="حالة الألعاب، المسارات، أو أي ملاحظات ميدانية"></textarea>
+      </div>
+
+      <div class="field">
+        <label>صور الحديقة (اختياري)</label>
+        <input type="file" id="parkPhotosInput" accept="image/*" multiple onchange="handleParkPhotoUpload(event)">
+        <div class="preview-row" id="parkPhotoPreviewRow"></div>
+      </div>
+
+      <button type="submit" class="btn-save">حفظ ومزامنة الحديقة للجميع</button>
+    </form>
+  </div>
+</div>
+
 <!-- نموذج تسجيل وتعديل الخزان -->
 <div class="modal" id="tankModal">
   <div class="modal-card">
@@ -800,14 +1026,17 @@ max-height:300px;overflow-y:auto
   </div>
 </div>
 
-<!-- سجل المواقع والخزانات والآبار والشوارع والمخططات -->
+<!-- سجل المواقع والحدائق والخزانات والآبار والشوارع والمخططات -->
 <div class="drawer" id="sitesDrawer" onclick="if(event.target===this)closeDrawer()">
   <div class="drawer-box">
     <div class="drawer-head">
       <h2>سجل أطلس العارضة الأخضر</h2>
       <button class="close-btn" onclick="closeDrawer()">✕</button>
     </div>
-    <input type="search" class="search-box" id="drawerSearch" placeholder="ابحث باسم الموقع أو الصنف أو الشارع أو رقم الخزان..." oninput="renderDrawerList()">
+    <input type="search" class="search-box" id="drawerSearch" placeholder="ابحث باسم الحديقة أو الموقع أو الصنف أو الشارع أو رقم الخزان..." oninput="renderDrawerList()">
+
+    <h3 class="section-title">🏞️ الحدائق العامة</h3>
+    <div id="parkDrawerList"></div>
 
     <h3 class="section-title">مواقع وطرق التشجير</h3>
     <div id="drawerList"></div>
@@ -860,7 +1089,15 @@ const PLANT_CATEGORIES=[
  {key:'flowers',label:'نوع الزهور',datalist:'flowersOptions',placeholder:'اسم صنف الزهور (مثال: بتونيا)'}
 ];
 
+const PARK_PLANT_CATEGORIES=[
+ {key:'trees',label:'الأشجار',datalist:'treesOptions',placeholder:'نوع الشجرة (مثال: لبخ، بونسيانا، تبوبيا)'},
+ {key:'shrubs',label:'الشجيرات',datalist:'shrubsOptions',placeholder:'نوع الشجيرة (مثال: جهنمية، تيكوما، كف مريم)'},
+ {key:'palms',label:'النخيل',datalist:'palmsOptions',placeholder:'نوع النخيل (مثال: نخيل بلدي، واشنطونيا)'},
+ {key:'groundcovers',label:'مغطيات التربة والزهور',datalist:'groundcoversOptions',placeholder:'نوع الغطاء النباتي / الزهور (مثال: نجيل، بفتات)'}
+];
+
 let sites=[];
+let parks=[];
 let streets=[];
 let tanks=[];
 let wells=[];
@@ -871,8 +1108,9 @@ let showIrrigationPlan=true;
 let showPlantingPlan=true;
 
 let draftPhotos=[];
+let draftParkPhotos=[];
 let tempTapMarker=null;
-let map,markersLayer,streetsLayer,tanksLayer,wellsLayer,irrigationLayer,plantingLayer;
+let map,markersLayer,parksLayer,streetsLayer,tanksLayer,wellsLayer,irrigationLayer,plantingLayer;
 let layers={};
 let lineDrawing=false;
 let drawingKind='';
@@ -885,19 +1123,20 @@ let db=null;
 try{
  const saved=JSON.parse(localStorage.getItem(ATLAS_STORAGE_KEY)||'{}');
  sites=Array.isArray(saved.sites)?saved.sites:[];
+ parks=Array.isArray(saved.parks)?saved.parks:[];
  streets=Array.isArray(saved.streets)?saved.streets:[];
  tanks=Array.isArray(saved.tanks)?saved.tanks:[];
  wells=Array.isArray(saved.wells)?saved.wells:[];
  irrigationPlans=Array.isArray(saved.irrigationPlans)?saved.irrigationPlans:[];
  plantingPlans=Array.isArray(saved.plantingPlans)?saved.plantingPlans:[];
 }catch(e){
- sites=[];streets=[];tanks=[];wells=[];irrigationPlans=[];plantingPlans=[];
+ sites=[];parks=[];streets=[];tanks=[];wells=[];irrigationPlans=[];plantingPlans=[];
 }
 
 function saveToLocalBackup(){
  try{
   localStorage.setItem(ATLAS_STORAGE_KEY,JSON.stringify({
-   sites,streets,tanks,wells,irrigationPlans,plantingPlans
+   sites,parks,streets,tanks,wells,irrigationPlans,plantingPlans
   }));
  }catch(e){}
 }
@@ -922,6 +1161,17 @@ function parsePlantBreakdown(raw){
  return null;
 }
 
+function parseJsonArrayField(raw){
+ if(Array.isArray(raw))return raw;
+ if(typeof raw==='string'){
+  try{
+   const parsed=JSON.parse(raw);
+   return Array.isArray(parsed)?parsed:[];
+  }catch(e){return [];}
+ }
+ return [];
+}
+
 function getSitePlantBreakdown(site){
  const parsed=parsePlantBreakdown(site.plantBreakdown);
  if(parsed){
@@ -933,7 +1183,6 @@ function getSitePlantBreakdown(site){
    flowers:Array.isArray(parsed.flowers)?parsed.flowers:[]
   };
  }
- // توافق مع المواقع المسجلة سابقاً بحقل species و trees فقط
  if(site.species || Number(site.trees||0)>0){
   return {
    palms:[],
@@ -957,9 +1206,43 @@ function getSiteTotalPlants(site){
  return total>0?total:Number(site.trees||0);
 }
 
+function getParkPlantBreakdown(park){
+ const parsed=parsePlantBreakdown(park.plantBreakdown);
+ if(parsed){
+  return {
+   trees:Array.isArray(parsed.trees)?parsed.trees:[],
+   shrubs:Array.isArray(parsed.shrubs)?parsed.shrubs:[],
+   palms:Array.isArray(parsed.palms)?parsed.palms:[],
+   groundcovers:Array.isArray(parsed.groundcovers)?parsed.groundcovers:[]
+  };
+ }
+ return {trees:[],shrubs:[],palms:[],groundcovers:[]};
+}
+
+function getParkTotalPlants(park){
+ const bd=getParkPlantBreakdown(park);
+ let total=0;
+ PARK_PLANT_CATEGORIES.forEach(cat=>{
+  (bd[cat.key]||[]).forEach(item=>{
+   total+=Number(item.count||0);
+  });
+ });
+ return total>0?total:Number(park.totalPlants||0);
+}
+
 function buildSpeciesSummaryText(breakdown){
  const names=[];
  PLANT_CATEGORIES.forEach(cat=>{
+  (breakdown[cat.key]||[]).forEach(item=>{
+   if(item.name)names.push(item.name);
+  });
+ });
+ return names.join('، ');
+}
+
+function buildParkSpeciesSummaryText(breakdown){
+ const names=[];
+ PARK_PLANT_CATEGORIES.forEach(cat=>{
   (breakdown[cat.key]||[]).forEach(item=>{
    if(item.name)names.push(item.name);
   });
@@ -983,6 +1266,22 @@ function initCloudSync(){
    renderDrawerList();
   },(err)=>{
    console.error('Firestore sites error:',err);
+   document.getElementById('syncDot').classList.add('offline');
+  });
+
+  onSnapshot(collection(db,'parks'),(snapshot)=>{
+   document.getElementById('syncDot').classList.remove('offline');
+   const cloudParks=[];
+   snapshot.forEach(d=>cloudParks.push({id:d.id,...d.data()}));
+   cloudParks.sort((a,b)=>(b.updatedAt||0)-(a.updatedAt||0));
+   parks=cloudParks;
+   saveToLocalBackup();
+   renderParks();
+   renderMarkersAndStats();
+   updateStats();
+   renderDrawerList();
+  },(err)=>{
+   console.error('Firestore parks error:',err);
    document.getElementById('syncDot').classList.add('offline');
   });
 
@@ -1106,12 +1405,13 @@ function initAtlasMap(){
  });
 
  layers.topo.addTo(map);
- L.control.zoom({position:'topleft'}).addTo(map);
+ L.control.zoom({position:'bottomleft'}).addTo(map);
 
  streetsLayer=L.layerGroup().addTo(map);
  irrigationLayer=L.layerGroup().addTo(map);
  plantingLayer=L.layerGroup().addTo(map);
  markersLayer=L.layerGroup().addTo(map);
+ parksLayer=L.layerGroup().addTo(map);
  tanksLayer=L.layerGroup().addTo(map);
  wellsLayer=L.layerGroup().addTo(map);
 
@@ -1127,6 +1427,10 @@ function initAtlasMap(){
    fillColor:'#c89d3c',fillOpacity:.95
   }).addTo(map);
 
+  if(placementMode==='park'){
+   openParkForCoords(lat,lng);
+   return;
+  }
   if(placementMode==='tank'){
    openTankForCoords(lat,lng);
    return;
@@ -1139,6 +1443,7 @@ function initAtlasMap(){
  });
 
  renderMarkersAndStats();
+ renderParks();
  renderStreets();
  renderTanks();
  renderWells();
@@ -1184,8 +1489,12 @@ window.setViewFilter=function(filterKey){
 };
 
 function applyViewFilterVisibility(){
+ const showParks=(activeViewFilter==='all'||activeViewFilter==='parks'||activeViewFilter==='with_network'||activeViewFilter==='no_network');
  const showStreets=(activeViewFilter==='all'||activeViewFilter==='streets');
  const showSites=(activeViewFilter==='all'||activeViewFilter==='sites'||activeViewFilter==='with_network'||activeViewFilter==='no_network');
+
+ if(showParks){ if(!map.hasLayer(parksLayer))parksLayer.addTo(map); }
+ else{ if(map.hasLayer(parksLayer))map.removeLayer(parksLayer); }
 
  if(showStreets){ if(!map.hasLayer(streetsLayer))streetsLayer.addTo(map); }
  else{ if(map.hasLayer(streetsLayer))map.removeLayer(streetsLayer); }
@@ -1193,6 +1502,7 @@ function applyViewFilterVisibility(){
  if(showSites){ if(!map.hasLayer(markersLayer))markersLayer.addTo(map); }
  else{ if(map.hasLayer(markersLayer))map.removeLayer(markersLayer); }
 
+ renderParks();
  renderMarkersAndStats();
 }
 
@@ -1210,10 +1520,13 @@ window.togglePlacementMode=function(mode){
  if(lineDrawing)cancelLineDrawing();
  placementMode=(placementMode===mode)?null:mode;
 
+ document.getElementById('parkModeBtn').classList.toggle('active-mode',placementMode==='park');
  document.getElementById('tankModeBtn').classList.toggle('active-mode',placementMode==='tank');
  document.getElementById('wellModeBtn').classList.toggle('active-mode',placementMode==='well');
 
- if(placementMode==='tank'){
+ if(placementMode==='park'){
+  document.getElementById('mapHint').textContent='وضع الحدائق: اضغط على الخريطة لتسجيل حديقة وتفاصيلها';
+ }else if(placementMode==='tank'){
   document.getElementById('mapHint').textContent='وضع تحديد الخزانات: اضغط على الخريطة لوضع بلوك خزان جديد';
  }else if(placementMode==='well'){
   document.getElementById('mapHint').textContent='وضع تحديد الآبار: اضغط على الخريطة لتسجيل بئر جديد';
@@ -1275,14 +1588,12 @@ window.removePlantVarietyRow=function(btn){
 };
 
 window.recalculateAtlasTotals=function(){
- // حساب إجمالي مساحة الأحواض
  const area=parseFloat(document.getElementById('basinArea').value||'0');
  const count=parseInt(document.getElementById('totalBasins').value||'0',10);
  const totalArea=(!isNaN(area)&&!isNaN(count)&&area>0&&count>0)?(area*count):0;
  const formattedArea=Number.isInteger(totalArea)?totalArea:totalArea.toFixed(2);
  document.getElementById('totalBasinAreaDisplay').textContent=`${formattedArea} م²`;
 
- // حساب مجموع كل فئة نباتية والمجموع الكلي
  let grandTotal=0;
  PLANT_CATEGORIES.forEach(cat=>{
   const container=document.getElementById(`list_${cat.key}`);
@@ -1332,6 +1643,363 @@ function populatePlantBreakdownForm(breakdown){
  });
  recalculateAtlasTotals();
 }
+
+/* ==================== قسم الحدائق المتكامل ==================== */
+window.addParkPlantRow=function(catKey, initialName='', initialCount=''){
+ const cat=PARK_PLANT_CATEGORIES.find(c=>c.key===catKey);
+ const container=document.getElementById(`park_list_${catKey}`);
+ if(!cat||!container)return;
+
+ const row=document.createElement('div');
+ row.className='variety-row';
+ row.innerHTML=`
+  <div class="variety-row-top">
+    <input type="text" class="var-name" list="${cat.datalist}" placeholder="${cat.placeholder}" value="${escapeHTML(initialName)}">
+    <button type="button" class="btn-remove-variety" title="حذف النوع" onclick="removeParkRow(this)">✕</button>
+  </div>
+  <div class="variety-row-bottom">
+    <label>العدد لهذا النوع:</label>
+    <input type="number" class="var-count" min="0" step="1" placeholder="0" value="${initialCount!==''&&initialCount!==undefined?Number(initialCount):''}" oninput="recalculateParkTotals()">
+  </div>
+ `;
+ container.appendChild(row);
+ recalculateParkTotals();
+};
+
+window.addParkFurnitureRow=function(initialName='', initialCount=''){
+ const container=document.getElementById('park_list_furniture');
+ if(!container)return;
+
+ const row=document.createElement('div');
+ row.className='variety-row';
+ row.innerHTML=`
+  <div class="variety-row-top">
+    <input type="text" class="furn-name" list="parkFurnitureOptions" placeholder="نوع الأثاث أو اللعبة (مثال: مقاعد جلوس، مظلة، لعبة تسلق)" value="${escapeHTML(initialName)}">
+    <button type="button" class="btn-remove-variety" title="حذف العنصر" onclick="removeParkRow(this)">✕</button>
+  </div>
+  <div class="variety-row-bottom">
+    <label>العدد:</label>
+    <input type="number" class="furn-count" min="0" step="1" placeholder="0" value="${initialCount!==''&&initialCount!==undefined?Number(initialCount):''}" oninput="recalculateParkTotals()">
+  </div>
+ `;
+ container.appendChild(row);
+ recalculateParkTotals();
+};
+
+window.removeParkRow=function(btn){
+ const row=btn.closest('.variety-row');
+ if(row)row.remove();
+ recalculateParkTotals();
+};
+
+window.recalculateParkTotals=function(){
+ let grandPlants=0;
+ PARK_PLANT_CATEGORIES.forEach(cat=>{
+  const container=document.getElementById(`park_list_${cat.key}`);
+  let catSum=0;
+  if(container){
+   container.querySelectorAll('.var-count').forEach(inp=>{
+    const val=parseInt(inp.value||'0',10);
+    if(!isNaN(val)&&val>0)catSum+=val;
+   });
+  }
+  const sumEl=document.getElementById(`park_sum_${cat.key}`);
+  if(sumEl)sumEl.textContent=catSum;
+  grandPlants+=catSum;
+ });
+ document.getElementById('parkGrandTotalPlants').textContent=grandPlants;
+
+ const swings=Math.max(0,parseInt(document.getElementById('parkSwingsCount')?.value||'0',10)||0);
+ const slides=Math.max(0,parseInt(document.getElementById('parkSlidesCount')?.value||'0',10)||0);
+ let extraFurn=0;
+ const furnContainer=document.getElementById('park_list_furniture');
+ if(furnContainer){
+  furnContainer.querySelectorAll('.furn-count').forEach(inp=>{
+   const val=parseInt(inp.value||'0',10);
+   if(!isNaN(val)&&val>0)extraFurn+=val;
+  });
+ }
+ const furnSumEl=document.getElementById('park_sum_furniture');
+ if(furnSumEl)furnSumEl.textContent=(swings+slides+extraFurn);
+};
+
+function collectParkBreakdownFromForm(){
+ const breakdown={};
+ PARK_PLANT_CATEGORIES.forEach(cat=>{
+  const container=document.getElementById(`park_list_${cat.key}`);
+  const items=[];
+  if(container){
+   container.querySelectorAll('.variety-row').forEach(row=>{
+    const name=(row.querySelector('.var-name')?.value||'').trim();
+    const countVal=parseInt(row.querySelector('.var-count')?.value||'0',10);
+    const count=isNaN(countVal)?0:countVal;
+    if(name || count>0){
+     items.push({name:name||'غير مسمى',count});
+    }
+   });
+  }
+  breakdown[cat.key]=items;
+ });
+ return breakdown;
+}
+
+function collectParkFurnitureFromForm(){
+ const items=[];
+ const container=document.getElementById('park_list_furniture');
+ if(container){
+  container.querySelectorAll('.variety-row').forEach(row=>{
+   const name=(row.querySelector('.furn-name')?.value||'').trim();
+   const countVal=parseInt(row.querySelector('.furn-count')?.value||'0',10);
+   const count=isNaN(countVal)?0:countVal;
+   if(name || count>0){
+    items.push({name:name||'عنصر أثاث/لعبة',count});
+   }
+  });
+ }
+ return items;
+}
+
+function populateParkFormLists(breakdown, furnitureItems){
+ PARK_PLANT_CATEGORIES.forEach(cat=>{
+  const container=document.getElementById(`park_list_${cat.key}`);
+  if(!container)return;
+  container.innerHTML='';
+  const list=(breakdown&&Array.isArray(breakdown[cat.key]))?breakdown[cat.key]:[];
+  if(list.length){
+   list.forEach(item=>addParkPlantRow(cat.key, item.name||'', item.count??''));
+  }else{
+   addParkPlantRow(cat.key,'','');
+  }
+ });
+
+ const furnContainer=document.getElementById('park_list_furniture');
+ if(furnContainer){
+  furnContainer.innerHTML='';
+  if(Array.isArray(furnitureItems)&&furnitureItems.length){
+   furnitureItems.forEach(item=>addParkFurnitureRow(item.name||'', item.count??''));
+  }
+ }
+ recalculateParkTotals();
+}
+
+function openParkForCoords(lat,lng,existingPark=null){
+ document.getElementById('parkForm').reset();
+ if(existingPark){
+  document.getElementById('parkModalTitle').textContent='🏞️ تعديل بيانات الحديقة';
+  document.getElementById('parkId').value=existingPark.id;
+  document.getElementById('parkLat').value=existingPark.lat;
+  document.getElementById('parkLng').value=existingPark.lng;
+  document.getElementById('parkName').value=existingPark.name||'';
+  document.getElementById('parkStatus').value=existingPark.status||'مكتمل';
+  document.getElementById('parkArea').value=existingPark.area??'';
+  document.getElementById('parkAuthor').value=existingPark.author||'شهد الفيفي';
+  document.getElementById('parkSwingsCount').value=Number(existingPark.swingsCount||0);
+  document.getElementById('parkSlidesCount').value=Number(existingPark.slidesCount||0);
+  document.getElementById('parkIrrigationType').value=existingPark.irrigationType||'';
+  document.getElementById('parkWaterSource').value=existingPark.waterSource||'';
+  document.getElementById('parkLighting').value=existingPark.lighting||'';
+  document.getElementById('parkTankNumber').value=existingPark.tankNumber||'';
+  document.getElementById('parkNotes').value=existingPark.notes||'';
+  populateParkFormLists(getParkPlantBreakdown(existingPark), parseJsonArrayField(existingPark.furnitureItems));
+  draftParkPhotos=[...(existingPark.photos||[])];
+  lat=existingPark.lat;lng=existingPark.lng;
+ }else{
+  document.getElementById('parkModalTitle').textContent='🏞️ تسجيل حديقة جديدة على الخريطة';
+  document.getElementById('parkId').value='';
+  document.getElementById('parkLat').value=lat;
+  document.getElementById('parkLng').value=lng;
+  document.getElementById('parkAuthor').value='شهد الفيفي';
+  document.getElementById('parkSwingsCount').value=0;
+  document.getElementById('parkSlidesCount').value=0;
+  populateParkFormLists({trees:[],shrubs:[],palms:[],groundcovers:[]}, []);
+  draftParkPhotos=[];
+ }
+ document.getElementById('parkCoordDisplay').textContent=`إحداثيات الحديقة: ${Number(lat).toFixed(6)} , ${Number(lng).toFixed(6)}`;
+ renderParkPhotoPreviews();
+ recalculateParkTotals();
+ document.getElementById('parkModal').classList.add('open');
+}
+
+window.closeParkModal=function(){
+ document.getElementById('parkModal').classList.remove('open');
+ if(tempTapMarker){map.removeLayer(tempTapMarker);tempTapMarker=null;}
+};
+
+window.editExistingPark=function(id){
+ const target=parks.find(p=>p.id===id);
+ if(!target)return;
+ closeDrawer();
+ openParkForCoords(target.lat,target.lng,target);
+};
+
+window.removePark=async function(id){
+ if(!confirm('هل تريد حذف هذه الحديقة من الخريطة؟'))return;
+ parks=parks.filter(p=>p.id!==id);
+ saveToLocalBackup();
+ renderParks();
+ renderMarkersAndStats();
+ updateStats();
+ renderDrawerList();
+ await deleteDocFromCollection('parks',id);
+};
+
+window.handleParkPhotoUpload=function(e){
+ const files=Array.from(e.target.files||[]);
+ files.forEach(file=>{
+  if(!file.type.startsWith('image/'))return;
+  const reader=new FileReader();
+  reader.onload=ev=>{
+   const img=new Image();
+   img.onload=()=>{
+    const canvas=document.createElement('canvas');
+    const maxWidth=650;
+    const scale=Math.min(1,maxWidth/img.width);
+    canvas.width=img.width*scale;
+    canvas.height=img.height*scale;
+    canvas.getContext('2d').drawImage(img,0,0,canvas.width,canvas.height);
+    draftParkPhotos.push(canvas.toDataURL('image/jpeg',.55));
+    renderParkPhotoPreviews();
+   };
+   img.src=ev.target.result;
+  };
+  reader.readAsDataURL(file);
+ });
+ e.target.value='';
+};
+
+function renderParkPhotoPreviews(){
+ document.getElementById('parkPhotoPreviewRow').innerHTML=draftParkPhotos
+  .map(src=>`<img src="${src}" alt="صورة الحديقة">`).join('');
+}
+
+window.saveParkFromMap=async function(e){
+ e.preventDefault();
+ const id=document.getElementById('parkId').value;
+ const lat=parseFloat(document.getElementById('parkLat').value);
+ const lng=parseFloat(document.getElementById('parkLng').value);
+
+ const breakdown=collectParkBreakdownFromForm();
+ let totalPlants=0;
+ PARK_PLANT_CATEGORIES.forEach(cat=>{
+  (breakdown[cat.key]||[]).forEach(it=>{totalPlants+=Number(it.count||0);});
+ });
+ const furnitureItems=collectParkFurnitureFromForm();
+ const swingsCount=Math.max(0,parseInt(document.getElementById('parkSwingsCount').value||'0',10)||0);
+ const slidesCount=Math.max(0,parseInt(document.getElementById('parkSlidesCount').value||'0',10)||0);
+ const summarySpecies=buildParkSpeciesSummaryText(breakdown);
+
+ const parkEntry={
+  id:id||Date.now().toString(),
+  name:document.getElementById('parkName').value.trim(),
+  status:document.getElementById('parkStatus').value,
+  area:document.getElementById('parkArea').value.trim(),
+  author:document.getElementById('parkAuthor').value.trim()||'شهد الفيفي',
+  species:summarySpecies||'مزروعات حديقة متنوعة',
+  totalPlants,
+  plantBreakdown:JSON.stringify(breakdown),
+  swingsCount,
+  slidesCount,
+  furnitureItems:JSON.stringify(furnitureItems),
+  irrigationType:document.getElementById('parkIrrigationType').value.trim(),
+  waterSource:document.getElementById('parkWaterSource').value.trim(),
+  lighting:document.getElementById('parkLighting').value.trim(),
+  tankNumber:document.getElementById('parkTankNumber').value.trim(),
+  notes:document.getElementById('parkNotes').value.trim(),
+  photos:draftParkPhotos,
+  lat,lng
+ };
+
+ if(id)parks=parks.map(p=>p.id===id?parkEntry:p);
+ else parks.unshift(parkEntry);
+
+ placementMode=null;
+ document.getElementById('parkModeBtn').classList.remove('active-mode');
+ document.getElementById('mapHint').textContent='اضغط على أي نقطة في الخريطة لتسجيل موقع تشجير';
+
+ saveToLocalBackup();
+ renderParks();
+ renderMarkersAndStats();
+ updateStats();
+ renderDrawerList();
+ closeParkModal();
+ map.panTo([lat,lng]);
+ await syncDocToCollection('parks',parkEntry);
+};
+
+function renderParks(){
+ if(!parksLayer)return;
+ parksLayer.clearLayers();
+ parks.filter(siteMatchesIrrigationFilter).forEach(park=>{
+  if(typeof park.lat!=='number'||typeof park.lng!=='number')return;
+  const totalPlants=getParkTotalPlants(park);
+  const swings=Number(park.swingsCount||0);
+  const slides=Number(park.slidesCount||0);
+
+  const icon=L.divIcon({
+   className:'',
+   html:`<div class="park-block-icon">🏞️ ${escapeHTML(park.name)}<br><span style="font-size:.57rem;opacity:.92">🌳 ${totalPlants} نبات • 🎠 ${swings} • 🛝 ${slides}</span></div>`,
+   iconSize:[115,32],
+   iconAnchor:[57,16]
+  });
+  const marker=L.marker([park.lat,park.lng],{icon});
+
+  const breakdown=getParkPlantBreakdown(park);
+  const plantBlocks=[];
+  PARK_PLANT_CATEGORIES.forEach(cat=>{
+   const items=(breakdown[cat.key]||[]).filter(it=>it.name||Number(it.count||0)>0);
+   if(items.length){
+    const catTotal=items.reduce((acc,it)=>acc+Number(it.count||0),0);
+    const liHtml=items.map(it=>`<li>${escapeHTML(it.name)}: <strong>${Number(it.count||0)}</strong></li>`).join('');
+    plantBlocks.push(`<div><strong>${cat.label} (الإجمالي: ${catTotal}):</strong><ul class="popup-cat-list">${liHtml}</ul></div>`);
+   }
+  });
+
+  const extraFurniture=parseJsonArrayField(park.furnitureItems).filter(it=>it.name||Number(it.count||0)>0);
+  const furnitureHtml=extraFurniture.length
+   ? `<ul class="popup-cat-list">${extraFurniture.map(it=>`<li>${escapeHTML(it.name)}: <strong>${Number(it.count||0)}</strong></li>`).join('')}</ul>`
+   : '';
+
+  const photosHtml=(park.photos&&park.photos.length)
+   ? `<div class="popup-photos">${park.photos.map(src=>`<img src="${src}" alt="صورة الحديقة">`).join('')}</div>`
+   : '';
+
+  const popup=`
+   <div class="popup-title">🏞️ ${escapeHTML(park.name)}</div>
+   <div><strong>حالة الحديقة:</strong> ${escapeHTML(park.status||'مكتمل')}</div>
+   ${park.area?`<div><strong>المساحة:</strong> ${escapeHTML(park.area)} م²</div>`:''}
+   <div><strong>إجمالي المزروعات:</strong> ${totalPlants}</div>
+   <div><strong>المُوثِّق:</strong> ${escapeHTML(park.author||'شهد الفيفي')}</div>
+   ${plantBlocks.length?`<div class="popup-subhead">التشجير داخل الحديقة</div>${plantBlocks.join('')}`:''}
+   <div class="popup-subhead">الألعاب والأثاث</div>
+   <div>🎠 <strong>المراجيح:</strong> ${swings} &nbsp;|&nbsp; 🛝 <strong>الزحاليق:</strong> ${slides}</div>
+   ${furnitureHtml}
+   <div class="popup-subhead">الري والإنارة والمرافق</div>
+   ${park.irrigationType?`<div><strong>شبكة الري:</strong> ${escapeHTML(park.irrigationType)}</div>`:''}
+   ${park.waterSource?`<div><strong>مصدر الماء:</strong> ${escapeHTML(park.waterSource)}</div>`:''}
+   ${park.lighting?`<div><strong>الإنارة:</strong> ${escapeHTML(park.lighting)}</div>`:''}
+   ${park.tankNumber?`<div><strong>رقم الخزان:</strong> ${escapeHTML(park.tankNumber)}</div>`:''}
+   ${park.notes?`<div><strong>ملاحظات:</strong> ${escapeHTML(park.notes)}</div>`:''}
+   ${photosHtml}
+   <div class="popup-btns">
+    <button class="btn-mini" onclick="editExistingPark('${park.id}')">✏️ تعديل</button>
+    <button class="btn-mini danger" onclick="removePark('${park.id}')">🗑️ حذف</button>
+   </div>`;
+  marker.bindPopup(popup).addTo(parksLayer);
+ });
+}
+
+window.focusOnPark=function(id){
+ const p=parks.find(item=>item.id===id);
+ if(!p)return;
+ closeDrawer();
+ map.setView([p.lat,p.lng],17);
+ parksLayer.eachLayer(layer=>{
+  if(layer.getLatLng&&layer.getLatLng().lat===p.lat&&layer.getLatLng().lng===p.lng){
+   layer.openPopup();
+  }
+ });
+};
+/* ==================== نهاية قسم الحدائق ==================== */
 
 function openTankForCoords(lat,lng,existingTank=null){
  document.getElementById('tankForm').reset();
@@ -1561,8 +2229,11 @@ window.focusOnWell=function(id){
 };
 
 function renderMarkersAndStats(){
+ document.getElementById('countParks').textContent=parks.length;
  document.getElementById('countSites').textContent=sites.length;
- document.getElementById('countTrees').textContent=sites.reduce((a,s)=>a+getSiteTotalPlants(s),0);
+ const sitesPlants=sites.reduce((a,s)=>a+getSiteTotalPlants(s),0);
+ const parksPlants=parks.reduce((a,p)=>a+getParkTotalPlants(p),0);
+ document.getElementById('countTrees').textContent=(sitesPlants+parksPlants);
  markersLayer.clearLayers();
 
  sites.filter(siteMatchesIrrigationFilter).forEach(site=>{
@@ -1578,7 +2249,6 @@ function renderMarkersAndStats(){
   const breakdown=getSitePlantBreakdown(site);
   const totalPlants=getSiteTotalPlants(site);
 
-  // بناء تفصيل الأصناف في النافذة المنبثقة
   const plantCategoryBlocks=[];
   PLANT_CATEGORIES.forEach(cat=>{
    const items=(breakdown[cat.key]||[]).filter(it=>it.name||Number(it.count||0)>0);
@@ -1589,7 +2259,6 @@ function renderMarkersAndStats(){
    }
   });
 
-  // بناء بيانات الأحواض
   const basinLines=[];
   if(site.basinSystem)basinLines.push(`<div><strong>نوع الحوض:</strong> ${escapeHTML(site.basinSystem)}</div>`);
   if(site.basinArea!==undefined&&site.basinArea!=='')basinLines.push(`<div><strong>مساحة الحوض الواحد:</strong> ${escapeHTML(site.basinArea)} م²</div>`);
@@ -1600,7 +2269,6 @@ function renderMarkersAndStats(){
    basinLines.push(`<div><strong>إجمالي مساحة الأحواض:</strong> ${fmt} م²</div>`);
   }
 
-  // البيانات الفنية
   const extraLines=[];
   if(site.irrigationType)extraLines.push(`<div><strong>نوع شبكة الري:</strong> ${escapeHTML(site.irrigationType)}</div>`);
   if(site.networkLength!==undefined&&site.networkLength!=='')extraLines.push(`<div><strong>طول الشبكة:</strong> ${escapeHTML(site.networkLength)} م</div>`);
@@ -1792,6 +2460,7 @@ window.saveSiteFromMap=async function(e){
 window.startLineDrawing=function(kind,status){
  if(lineDrawing)return;
  placementMode=null;
+ document.getElementById('parkModeBtn').classList.remove('active-mode');
  document.getElementById('tankModeBtn').classList.remove('active-mode');
  document.getElementById('wellModeBtn').classList.remove('active-mode');
 
@@ -1958,6 +2627,7 @@ window.removeLineItem=async function(colName,id){
 };
 
 function updateStats(){
+ document.getElementById('countParks').textContent=parks.length;
  document.getElementById('countStreets').textContent=streets.length;
  document.getElementById('countTanks').textContent=tanks.length;
  document.getElementById('countWells').textContent=wells.length;
@@ -1971,7 +2641,8 @@ window.addAtMyLocation=function(){
  navigator.geolocation.getCurrentPosition(pos=>{
   const lat=pos.coords.latitude,lng=pos.coords.longitude;
   map.setView([lat,lng],17);
-  if(placementMode==='tank')openTankForCoords(lat,lng);
+  if(placementMode==='park')openParkForCoords(lat,lng);
+  else if(placementMode==='tank')openTankForCoords(lat,lng);
   else if(placementMode==='well')openWellForCoords(lat,lng);
   else openEntryForCoords(lat,lng);
  },()=>alert('تعذر الوصول إلى موقعك الحالي. تأكد من تفعيل الموقع للمتصفح.'));
@@ -1987,6 +2658,35 @@ window.closeDrawer=function(){
 
 window.renderDrawerList=function(){
  const q=document.getElementById('drawerSearch').value.trim().toLowerCase();
+
+ const parkList=parks.filter(p=>{
+  const bdText=buildParkSpeciesSummaryText(getParkPlantBreakdown(p)).toLowerCase();
+  const furnText=parseJsonArrayField(p.furnitureItems).map(f=>f.name||'').join(' ').toLowerCase();
+  return (p.name||'').toLowerCase().includes(q)||
+   (p.species||'').toLowerCase().includes(q)||
+   bdText.includes(q)||
+   furnText.includes(q)||
+   (p.author||'').toLowerCase().includes(q);
+ });
+
+ document.getElementById('parkDrawerList').innerHTML=parkList.length?parkList.map(p=>{
+  const totalP=getParkTotalPlants(p);
+  const specText=buildParkSpeciesSummaryText(getParkPlantBreakdown(p))||p.species||'';
+  const swings=Number(p.swingsCount||0);
+  const slides=Number(p.slidesCount||0);
+  return `
+  <div class="site-item">
+   <div>
+    <h3>🏞️ ${escapeHTML(p.name)}</h3>
+    <p>${specText?escapeHTML(specText)+' • ':''}المزروعات: ${totalP} • 🎠 مراجيح: ${swings} • 🛝 زحاليق: ${slides} • ${escapeHTML(p.status||'مكتمل')}</p>
+   </div>
+   <div class="site-item-btns">
+    <button class="btn-mini" onclick="focusOnPark('${p.id}')">📍 عرض</button>
+    <button class="btn-mini" onclick="editExistingPark('${p.id}')">✏️</button>
+    <button class="btn-mini danger" onclick="removePark('${p.id}')">🗑️</button>
+   </div>
+  </div>
+ `;}).join(''):'<p style="text-align:center;color:#556b5f">لا توجد حدائق مسجلة.</p>';
 
  const siteList=sites.filter(s=>{
   const bdText=buildSpeciesSummaryText(getSitePlantBreakdown(s)).toLowerCase();
@@ -2107,7 +2807,7 @@ window.saveMapAtlas=function(){
   exportedAt:new Date().toISOString(),
   center:map.getCenter(),
   zoom:map.getZoom(),
-  sites,streets,tanks,wells,irrigationPlans,plantingPlans
+  sites,parks,streets,tanks,wells,irrigationPlans,plantingPlans
  };
 
  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
@@ -2131,6 +2831,7 @@ window.importMapAtlas=function(e){
     sites=parsed;
    }else if(parsed&&Array.isArray(parsed.sites)){
     sites=parsed.sites;
+    parks=Array.isArray(parsed.parks)?parsed.parks:[];
     streets=Array.isArray(parsed.streets)?parsed.streets:[];
     tanks=Array.isArray(parsed.tanks)?parsed.tanks:[];
     wells=Array.isArray(parsed.wells)?parsed.wells:[];
@@ -2143,6 +2844,7 @@ window.importMapAtlas=function(e){
 
    saveToLocalBackup();
    renderMarkersAndStats();
+   renderParks();
    renderStreets();
    renderTanks();
    renderWells();
@@ -2151,6 +2853,7 @@ window.importMapAtlas=function(e){
    renderDrawerList();
 
    for(const s of sites){ await syncDocToCollection('sites',s); }
+   for(const pk of parks){ await syncDocToCollection('parks',pk); }
    for(const st of streets){ await syncDocToCollection('streets',st,true); }
    for(const tk of tanks){ await syncDocToCollection('tanks',tk); }
    for(const wl of wells){ await syncDocToCollection('wells',wl); }
