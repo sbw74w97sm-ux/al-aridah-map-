@@ -54,13 +54,16 @@ background:rgba(200,157,60,.2);display:grid;
 place-items:center;font-size:.95rem;flex-shrink:0
 }
 .brand-title{margin:0;font-size:.84rem;font-weight:800;line-height:1.2}
-.brand-sub{margin:1px 0 0;font-size:.6rem;color:var(--gold-light);font-weight:700}
+.brand-sub{
+margin:1px 0 0;font-size:.54rem;color:var(--gold-light);
+font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis
+}
 .sync-dot{
 display:inline-block;width:7px;height:7px;border-radius:50%;
 background:#4ade80;margin-inline-end:4px;vertical-align:middle
 }
 .sync-dot.offline{background:#f59e0b}
-.top-actions{pointer-events:auto;display:flex;gap:4px}
+.top-actions{pointer-events:auto;display:flex;gap:4px;flex-shrink:0}
 .icon-btn{
 background:var(--surface);color:var(--forest-deep);
 border:1px solid var(--border);border-radius:10px;
@@ -376,9 +379,9 @@ max-height:300px;overflow-y:auto
 .popup-cat-list{margin:3px 0 5px;padding-right:14px;font-size:.78rem}
 .popup-btns{display:flex;gap:5px;margin-top:8px}
 @media(max-width:420px){
-.brand-title{font-size:.76rem}
-.brand-sub{font-size:.56rem}
-.icon-btn{font-size:.63rem;padding:6px 7px}
+.brand-title{font-size:.74rem}
+.brand-sub{font-size:.49rem}
+.icon-btn{font-size:.6rem;padding:5px 6px}
 .layer-btn{font-size:.61rem;padding:4px 6px}
 .street-btn{font-size:.6rem;padding:4px 6px}
 .filter-chip,.filter-label{font-size:.6rem}
