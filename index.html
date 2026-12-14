@@ -789,9 +789,14 @@ max-height:300px;overflow-y:auto
           <input type="number" id="parkArea" min="0" step="0.1" placeholder="مثال: 3500">
         </div>
         <div class="field">
-          <label>اسم المُوثِّق / المشارك</label>
-          <input id="parkAuthor" value="شهد الفيفي" placeholder="شهد الفيفي">
+          <label>مساحة منطقة الألعاب (م²)</label>
+          <input type="number" id="parkPlayArea" min="0" step="0.1" placeholder="مثال: 450">
         </div>
+      </div>
+
+      <div class="field">
+        <label>اسم المُوثِّق / المشارك</label>
+        <input id="parkAuthor" value="شهد الفيفي" placeholder="شهد الفيفي">
       </div>
 
       <div class="form-section-banner park-banner">التشجير داخل الحديقة (إمكانية إضافة أكثر من نوع)</div>
@@ -1386,6 +1391,90 @@ async function deleteDocFromCollection(colName, id){
  }catch(e){console.error(e);}
 }
 
+const SAMPLE_SEED_KEY='al_aridah_sample_seed_v1';
+
+async function seedSampleParkAndStreetIfEmpty(){
+ try{
+  const alreadySeeded=localStorage.getItem(SAMPLE_SEED_KEY);
+  if(alreadySeeded)return;
+
+  if(parks.length===0){
+   const samplePark={
+    id:'sample-park-al-aridah-1',
+    name:'حديقة العارضة النموذجية (عينة مكتملة)',
+    status:'مكتمل',
+    area:'4200',
+    playArea:'650',
+    author:'شهد الفيفي',
+    species:'تبوبيا صفراء، بونسيانا حمراء، جهنمية، تيكوما صفراء، نخيل واشنطونيا، نجيل / مسطح أخضر، بفتات (فنكا)',
+    totalPlants:745,
+    plantBreakdown:JSON.stringify({
+     trees:[
+      {name:'تبوبيا صفراء',count:28},
+      {name:'بونسيانا حمراء',count:17}
+     ],
+     shrubs:[
+      {name:'جهنمية',count:95},
+      {name:'تيكوما صفراء',count:65}
+     ],
+     palms:[
+      {name:'نخيل واشنطونيا',count:12}
+     ],
+     groundcovers:[
+      {name:'نجيل / مسطح أخضر',count:420},
+      {name:'بفتات (فنكا)',count:178}
+     ]
+    }),
+    swingsCount:6,
+    slidesCount:4,
+    furnitureItems:JSON.stringify([
+     {name:'مقاعد جلوس / كراسي',count:18},
+     {name:'مظلات وجلسات عائلية',count:8}
+    ]),
+    irrigationType:'شبكة متكاملة',
+    waterSource:'خزان الموقع',
+    lighting:'مضاءة بالكامل',
+    tankNumber:'1',
+    notes:'عينة لحديقة مكتملة توضح المساحة العامة ومساحة الألعاب والأشجار وأنواعها وشبكة الري.',
+    photos:[],
+    lat:17.0442,
+    lng:43.0825
+   };
+   parks.unshift(samplePark);
+   await syncDocToCollection('parks',samplePark);
+  }
+
+  if(streets.length===0){
+   const sampleStreet={
+    id:'sample-street-al-aridah-1',
+    name:'شارع الملك عبدالعزيز المزروع (عينة)',
+    status:'مزروع',
+    streetLength:'850 م',
+    irrigationType:'شبكة ري بالتنقيط',
+    plantingSummary:'تبوبيا صفراء (45)، فيكس نتدا (30)، جهنمية (140)، أرسين أحمر (520)',
+    author:'شهد الفيفي',
+    points:[
+     [17.0418,43.0795],
+     [17.0436,43.0819],
+     [17.0454,43.0842]
+    ]
+   };
+   streets.unshift(sampleStreet);
+   await syncDocToCollection('streets',sampleStreet,true);
+  }
+
+  localStorage.setItem(SAMPLE_SEED_KEY,'done');
+  saveToLocalBackup();
+  renderParks();
+  renderStreets();
+  renderMarkersAndStats();
+  updateStats();
+  renderDrawerList();
+ }catch(e){
+  console.error('Sample seed error:',e);
+ }
+}
+
 function initAtlasMap(){
  map=L.map('map',{
   center:AL_ARIDAH_CENTER,
@@ -1450,6 +1539,7 @@ function initAtlasMap(){
  renderPlans();
  updateStats();
  initCloudSync();
+ setTimeout(seedSampleParkAndStreetIfEmpty, 1200);
 }
 
 window.setMapLayer=function(type){
@@ -1792,6 +1882,7 @@ function openParkForCoords(lat,lng,existingPark=null){
   document.getElementById('parkName').value=existingPark.name||'';
   document.getElementById('parkStatus').value=existingPark.status||'مكتمل';
   document.getElementById('parkArea').value=existingPark.area??'';
+  document.getElementById('parkPlayArea').value=existingPark.playArea??'';
   document.getElementById('parkAuthor').value=existingPark.author||'شهد الفيفي';
   document.getElementById('parkSwingsCount').value=Number(existingPark.swingsCount||0);
   document.getElementById('parkSlidesCount').value=Number(existingPark.slidesCount||0);
@@ -1893,6 +1984,7 @@ window.saveParkFromMap=async function(e){
   name:document.getElementById('parkName').value.trim(),
   status:document.getElementById('parkStatus').value,
   area:document.getElementById('parkArea').value.trim(),
+  playArea:document.getElementById('parkPlayArea').value.trim(),
   author:document.getElementById('parkAuthor').value.trim()||'شهد الفيفي',
   species:summarySpecies||'مزروعات حديقة متنوعة',
   totalPlants,
@@ -1966,7 +2058,8 @@ function renderParks(){
   const popup=`
    <div class="popup-title">🏞️ ${escapeHTML(park.name)}</div>
    <div><strong>حالة الحديقة:</strong> ${escapeHTML(park.status||'مكتمل')}</div>
-   ${park.area?`<div><strong>المساحة:</strong> ${escapeHTML(park.area)} م²</div>`:''}
+   ${park.area?`<div><strong>المساحة العامة للحديقة:</strong> ${escapeHTML(park.area)} م²</div>`:''}
+   ${park.playArea?`<div><strong>مساحة منطقة الألعاب:</strong> ${escapeHTML(park.playArea)} م²</div>`:''}
    <div><strong>إجمالي المزروعات:</strong> ${totalPlants}</div>
    <div><strong>المُوثِّق:</strong> ${escapeHTML(park.author||'شهد الفيفي')}</div>
    ${plantBlocks.length?`<div class="popup-subhead">التشجير داخل الحديقة</div>${plantBlocks.join('')}`:''}
@@ -2502,10 +2595,22 @@ window.finishLineDrawing=async function(){
   return;
  }
 
+ let streetLength='';
+ let irrigationType='';
+ let plantingSummary='';
+ if(drawingKind==='street'){
+  streetLength=(prompt('أدخل طول الشارع (مثال: 650 م):')||'').trim();
+  irrigationType=(prompt('أدخل نوع الري في الشارع (مثال: شبكة تنقيط / صهاريج / لا يوجد):')||'').trim();
+  plantingSummary=(prompt('أدخل محتويات الزراعة بالشارع (مثال: تبوبيا صفراء 40، جهنمية 120، أرسين أحمر 300):')||'').trim();
+ }
+
  const obj={
   id:Date.now().toString(),
   name:name.trim(),
   status:drawingStatus,
+  streetLength,
+  irrigationType,
+  plantingSummary,
   author:'شهد الفيفي',
   points:drawingPoints.map(p=>[p[0],p[1]])
  };
@@ -2556,6 +2661,9 @@ function renderStreets(){
   line.bindPopup(`
    <div class="popup-title">🛣️ ${escapeHTML(street.name)}</div>
    <div><strong>حالة الشارع:</strong> ${escapeHTML(street.status)}</div>
+   ${street.streetLength?`<div><strong>طول الشارع:</strong> ${escapeHTML(street.streetLength)}</div>`:''}
+   ${street.irrigationType?`<div><strong>نوع الري:</strong> ${escapeHTML(street.irrigationType)}</div>`:''}
+   ${street.plantingSummary?`<div><strong>محتويات الزراعة بالشارع:</strong> ${escapeHTML(street.plantingSummary)}</div>`:''}
    <div><strong>المُوثِّق:</strong> ${escapeHTML(street.author||'شهد الفيفي')}</div>
    <div class="popup-btns">
     <button class="btn-mini" onclick="zoomToLine('streets','${street.id}')">📍 عرض</button>
@@ -2678,7 +2786,7 @@ window.renderDrawerList=function(){
   <div class="site-item">
    <div>
     <h3>🏞️ ${escapeHTML(p.name)}</h3>
-    <p>${specText?escapeHTML(specText)+' • ':''}المزروعات: ${totalP} • 🎠 مراجيح: ${swings} • 🛝 زحاليق: ${slides} • ${escapeHTML(p.status||'مكتمل')}</p>
+    <p>${p.area?`مساحة: ${escapeHTML(p.area)} م² • `:''}${p.playArea?`ألعاب: ${escapeHTML(p.playArea)} م² • `:''}${specText?escapeHTML(specText)+' • ':''}المزروعات: ${totalP} • 🎠 مراجيح: ${swings} • 🛝 زحاليق: ${slides} • ${escapeHTML(p.status||'مكتمل')}</p>
    </div>
    <div class="site-item-btns">
     <button class="btn-mini" onclick="focusOnPark('${p.id}')">📍 عرض</button>
@@ -2754,13 +2862,16 @@ window.renderDrawerList=function(){
 
  const streetList=streets.filter(s=>
   (s.name||'').toLowerCase().includes(q)||
-  (s.status||'').toLowerCase().includes(q)
+  (s.status||'').toLowerCase().includes(q)||
+  (s.streetLength||'').toLowerCase().includes(q)||
+  (s.irrigationType||'').toLowerCase().includes(q)||
+  (s.plantingSummary||'').toLowerCase().includes(q)
  );
  document.getElementById('streetDrawerList').innerHTML=streetList.length?streetList.map(s=>`
   <div class="site-item">
    <div>
     <h3>🛣️ ${escapeHTML(s.name)}</h3>
-    <p>الحالة: ${escapeHTML(s.status)} • بواسطة ${escapeHTML(s.author||'شهد الفيفي')}</p>
+    <p>الحالة: ${escapeHTML(s.status)}${s.streetLength?` • الطول: ${escapeHTML(s.streetLength)}`:''}${s.irrigationType?` • الري: ${escapeHTML(s.irrigationType)}`:''}${s.plantingSummary?` • الزراعة: ${escapeHTML(s.plantingSummary)}`:''} • بواسطة ${escapeHTML(s.author||'شهد الفيفي')}</p>
    </div>
    <div class="site-item-btns">
     <button class="btn-mini" onclick="zoomToLine('streets','${s.id}')">📍 عرض</button>
